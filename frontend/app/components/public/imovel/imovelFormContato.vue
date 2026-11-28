@@ -7,6 +7,8 @@ import { Mail } from '@lucide/vue'
     <section class="card-contato" aria-labelledby="titulo-contato">
         <h2 id="titulo-contato" class="titulo-contato">Fale com o anunciante</h2>
 
+        <p class="anunciante">Imobiliária demonstrativa <span>· São Paulo, SP</span></p>
+
         <form class="form-contato" @submit.prevent>
             <div class="campo">
                 <label for="contato-nome">Nome</label>
@@ -49,11 +51,10 @@ import { Mail } from '@lucide/vue'
                 <textarea
                     id="contato-mensagem"
                     name="mensagem"
-                    rows="4"
+                    rows="2"
                     maxlength="500"
                     required
-                >Olá, gostaria de receber mais informações sobre este imóvel.</textarea>
-                <span class="dica-mensagem">Deixe uma mensagem para o anunciante sobre este imóvel.</span>
+                >Olá! O imóvel ainda está disponível?</textarea>
             </div>
 
             <button class="botao-enviar" type="submit">
@@ -88,7 +89,7 @@ import { Mail } from '@lucide/vue'
 }
 
 .titulo-contato {
-    margin: 0 0 var(--padding-md);
+    margin: 0 0 var(--padding-3xs);
     color: var(--text-main);
     font-size: var(--text-xl);
     font-weight: var(--font-semibold);
@@ -99,6 +100,16 @@ import { Mail } from '@lucide/vue'
     display: flex;
     flex-direction: column;
     gap: var(--padding-sm);
+}
+
+.anunciante {
+    margin: 0 0 var(--padding-md);
+    color: var(--color-neutral-700);
+    font-size: var(--text-sm);
+}
+
+.anunciante span {
+    color: var(--text-muted);
 }
 
 .campo {
@@ -112,6 +123,10 @@ import { Mail } from '@lucide/vue'
     color: var(--color-neutral-700);
     font-size: var(--text-sm);
     font-weight: var(--font-medium);
+}
+
+.campo:focus-within label {
+    color: var(--color-accent-600);
 }
 
 .campo input,
@@ -135,7 +150,7 @@ import { Mail } from '@lucide/vue'
 }
 
 .campo textarea {
-    min-height: 112px;
+    min-height: 72px;
     resize: vertical;
     line-height: var(--leading-normal);
 }
@@ -149,11 +164,6 @@ import { Mail } from '@lucide/vue'
 .campo textarea:focus {
     border-color: var(--color-accent-500);
     box-shadow: 0 0 0 3px var(--color-focus-ring);
-}
-
-.dica-mensagem {
-    color: var(--text-muted);
-    font-size: var(--text-xs);
 }
 
 .botao-enviar {
@@ -177,7 +187,7 @@ import { Mail } from '@lucide/vue'
 
 .botao-enviar:hover {
     background: var(--color-accent-600);
-    box-shadow: 0 4px 12px var(--shadow-accent-sm);
+    box-shadow: var(--shadow-accent-sm);
 }
 
 .botao-enviar:focus-visible {

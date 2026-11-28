@@ -76,8 +76,14 @@ onUnmounted(() => {
 }
 
 .imagem-compacta {
+    flex: none;
     height: auto;
     aspect-ratio: 16 / 10;
+}
+
+.imagem-compacta .glide__track {
+    position: absolute;
+    inset: 0;
 }
 
 /* .tag-imagem{
@@ -103,6 +109,7 @@ onUnmounted(() => {
 }
 
 .container-imagem img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;

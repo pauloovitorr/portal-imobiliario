@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Services\Register;
+
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+class RegisteredUserService
+{
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws Throwable
+     */
+    public function createUser(array $data): User
+    {
+        try {
+            return DB::transaction(function () use ($data): User {
+                $normalizedEmail = mb_strtolower(trim((string) $data['email']));
+                $normalizedPhone = preg_replace('/\D+/', '', (string) $data['telefone']);
+
+                return User::create([
+                    'name' => trim((string) $data['nome']),
+                    'email' => $normalizedEmail,
+                    'telefone' => $normalizedPhone,
+                    'password' => $data['senha'],
+                ]);
+            });
+        } catch (Throwable $exception) {
+            Log::error('Erro ao cadastrar usuário.', [
+                'email' => $data['email'] ?? null,
+                'date' => now()->toDateTimeString(),
+                'exception' => $exception->getMessage(),
+            ]);
+
+            throw $exception;
+        }
+    }
+}

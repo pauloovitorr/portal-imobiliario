@@ -23,9 +23,32 @@ class RegisteredUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'nome' => ['required', 'string', 'min:4' ,'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'telefone' => ['required', 'string', 'min:10' ,'max:15'],
+            'senha' => ['required', 'string', 'min:8', 'max:16', 'confirmed'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'nome.required' => 'O campo nome é obrigatório.',
+            'nome.string' => 'O campo nome deve ser uma string.',
+            'nome.max' => 'O campo nome não pode ter mais de 255 caracteres.',
+            'email.required' => 'O campo email é obrigatório.',
+            'email.string' => 'O campo email deve ser uma string.',
+            'email.email' => 'O campo email deve ser um endereço de email válido.',
+            'email.max' => 'O campo email não pode ter mais de 255 caracteres.',
+            'email.unique' => 'O email informado já está em uso.',
+            'telefone.required' => 'O campo telefone é obrigatório.',
+            'telefone.string' => 'O campo telefone deve ser uma string.',
+            'telefone.min' => 'O campo telefone deve ter no mínimo 10 caracteres.',
+            'telefone.max' => 'O campo telefone não pode ter mais de 15 caracteres.',
+            'senha.required' => 'O campo senha é obrigatório.',
+            'senha.string' => 'O campo senha deve ser uma string.',
+            'senha.min' => 'O campo senha deve ter no mínimo 8 caracteres.',
+            'senha.max' => 'O campo senha não pode ter mais de 16 caracteres.',
         ];
     }
 }

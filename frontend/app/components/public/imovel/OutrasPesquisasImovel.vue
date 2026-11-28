@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { slugify } from '~/utils/slug'
+
 interface PesquisaRelacionada {
     label: string
-    href?: string
+    href: string | { path: string; query: { bairros: string } }
 }
 
 interface GrupoPesquisas {
@@ -13,25 +15,27 @@ interface GrupoPesquisas {
 const grupos: GrupoPesquisas[] = [
     {
         id: 'tipos',
-        titulo: 'Outros tipos de imóveis para alugar em São Paulo',
+        titulo: 'Imóveis para comprar e alugar em São Paulo',
         pesquisas: [
             { label: 'Apartamentos para alugar em São Paulo', href: '/alugar/apartamento/sao-paulo' },
             { label: 'Casas para alugar em São Paulo', href: '/alugar/casa/sao-paulo' },
             { label: 'Salas comerciais para alugar em São Paulo', href: '/alugar/sala/sao-paulo' },
             { label: 'Terrenos para alugar em São Paulo', href: '/alugar/terreno/sao-paulo' },
+            { label: 'Apartamentos à venda em São Paulo', href: '/comprar/apartamento/sao-paulo' },
+            { label: 'Casas à venda em São Paulo', href: '/comprar/casa/sao-paulo' },
+            { label: 'Salas comerciais à venda em São Paulo', href: '/comprar/sala/sao-paulo' },
         ],
     },
     {
         id: 'bairros',
         titulo: 'Apartamentos para alugar em bairros de São Paulo',
         pesquisas: [
-            { label: 'Vila Santo Estéfano' },
-            { label: 'Vila Monte Alegre' },
-            { label: 'Vila da Saúde' },
-            { label: 'Vila Água Funda' },
-            { label: 'São Judas' },
-            { label: 'Vila Nair' },
-        ],
+            'Vila Santo Estéfano', 'Vila Monte Alegre', 'Vila da Saúde',
+            'Vila Água Funda', 'São Judas', 'Vila Nair', 'Saúde', 'Ipiranga', 'Vila Mariana',
+        ].map(label => ({
+            label,
+            href: { path: '/alugar/apartamento/sao-paulo', query: { bairros: slugify(label) } },
+        })),
     },
 ]
 </script>
@@ -51,10 +55,9 @@ const grupos: GrupoPesquisas[] = [
 
                 <ul :id="`lista-pesquisas-${grupo.id}`" class="lista-pesquisas">
                     <li v-for="pesquisa in grupo.pesquisas" :key="pesquisa.label">
-                        <NuxtLink v-if="pesquisa.href" :to="pesquisa.href" class="tag-pesquisa">
+                        <NuxtLink :to="pesquisa.href" class="tag-pesquisa">
                             {{ pesquisa.label }}
                         </NuxtLink>
-                        <span v-else class="tag-pesquisa">{{ pesquisa.label }}</span>
                     </li>
                 </ul>
             </section>

@@ -22,7 +22,7 @@ const imoveis = [
         suites: '1 suíte',
         vagas: '1 vaga',
         preco: 'R$ 352.130',
-        imagem: '/imovel.png',
+        imagem: '/home/categorias/apartamentos.webp',
     },
     {
         id: 3,
@@ -34,7 +34,7 @@ const imoveis = [
         suites: '1 suíte',
         vagas: '1 vaga',
         preco: 'R$ 362.000',
-        imagem: '/imovel.png',
+        imagem: '/home/destaques/sala-pe-direito-duplo.webp',
     },
     {
         id: 4,
@@ -46,7 +46,7 @@ const imoveis = [
         suites: '1 suíte',
         vagas: '2 vagas',
         preco: 'Consulte preço',
-        imagem: '/imovel.png',
+        imagem: '/home/destaques/cozinha-gourmet.webp',
     }
 ]
 </script>
