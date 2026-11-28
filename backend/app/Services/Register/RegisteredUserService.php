@@ -2,6 +2,7 @@
 
 namespace App\Services\Register;
 
+use App\Events\UserRegistered;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -21,12 +22,19 @@ class RegisteredUserService
                 $normalizedEmail = mb_strtolower(trim((string) $data['email']));
                 $normalizedPhone = preg_replace('/\D+/', '', (string) $data['telefone']);
 
-                return User::create([
+                $user  = User::create([
                     'name' => trim((string) $data['nome']),
                     'email' => $normalizedEmail,
                     'telefone' => $normalizedPhone,
                     'password' => $data['senha'],
                 ]);
+
+                DB::afterCommit(function() use ($user): void {
+                    event(new UserRegistered($user));
+                });
+
+                return $user;
+
             });
         } catch (Throwable $exception) {
             Log::error('Erro ao cadastrar usuário.', [

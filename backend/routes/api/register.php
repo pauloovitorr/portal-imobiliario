@@ -6,5 +6,6 @@ use Illuminate\Support\Facades\Route;
 Route::controller(RegisteredUserController::class)
     ->prefix('register')
     ->group(function () {
-        Route::post('/', 'store');
+        Route::post('/', 'store')->name('register.store');
+
     });

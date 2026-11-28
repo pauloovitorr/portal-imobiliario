@@ -20,6 +20,7 @@ return [
 
     'resend' => [
         'key' => env('RESEND_API_KEY'),
+        'welcome_template_id' => env('RESEND_WELCOME_TEMPLATE_ID')
     ],
 
     'ses' => [
