@@ -2,6 +2,17 @@
 definePageMeta({
     layout: false,
 });
+
+// Inputs do formulário de cadastro
+const nome = ref('');
+const email = ref('');
+const telefone = ref('');
+const senha = ref('');
+
+const envioFormulario = () => {
+    console.log({ nome: nome.value, email: email.value, telefone: telefone.value, senha: senha.value });
+};
+
 </script>
 
 <template>
@@ -15,7 +26,7 @@ definePageMeta({
                         <p>Preencha seus dados para começar a anunciar no Meu Lugar.</p>
                     </header>
 
-                    <form class="announce-form">
+                    <form class="announce-form" @submit.prevent="envioFormulario">
                         <div class="announce-field">
                             <label for="cadastro-nome">Nome completo</label>
                             <input
@@ -25,6 +36,7 @@ definePageMeta({
                                 placeholder="Digite seu nome completo"
                                 autocomplete="name"
                                 required
+                                v-model="nome"
                             >
                         </div>
 
@@ -37,6 +49,7 @@ definePageMeta({
                                 placeholder="seuemail@exemplo.com"
                                 autocomplete="email"
                                 required
+                                v-model="email"
                             >
                         </div>
 
@@ -49,6 +62,7 @@ definePageMeta({
                                 placeholder="(00) 00000-0000"
                                 autocomplete="tel"
                                 required
+                                v-model="telefone"
                             >
                         </div>
 
@@ -65,13 +79,14 @@ definePageMeta({
                                 title="Use no mínimo 8 caracteres, incluindo letras e números."
                                 aria-describedby="cadastro-senha-ajuda"
                                 required
+                                v-model="senha"
                             >
                             <small id="cadastro-senha-ajuda">
                                 Use no mínimo 8 caracteres, incluindo letras e números.
                             </small>
                         </div>
 
-                        <button class="announce-submit" type="button">Criar conta</button>
+                        <button class="announce-submit" type="submit">Criar conta</button>
                     </form>
 
                     <p class="announce-switch">
