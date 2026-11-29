@@ -12,7 +12,9 @@ class SendEmailVerificationListener implements ShouldQueue
 {
     use InteractsWithQueue;
 
+    public string $queue = 'ativar_conta';
     public int $tries = 3;
+    public array $backoff = [ 10,30, 60,];
 
     public function __construct( private readonly ResendEmailService $resendEmailService) {}
 
