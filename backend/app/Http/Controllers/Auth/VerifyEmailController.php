@@ -17,11 +17,11 @@ class VerifyEmailController extends Controller
         $user = User::findOrFail($id);
 
         if (! hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
-            return redirect()->away("{$nuxtUrl}/email-verificado?status=invalid");
+            return redirect()->away("{$nuxtUrl}/email-verificado?status=invalido");
         }
 
         if ($user->hasVerifiedEmail()) {
-            return redirect()->away("{$nuxtUrl}/email-verificado?status=already_verified");
+            return redirect()->away("{$nuxtUrl}/email-verificado?status=verificado");
         }
 
         $user->markEmailAsVerified();

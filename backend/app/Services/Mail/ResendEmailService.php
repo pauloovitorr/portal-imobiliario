@@ -2,41 +2,44 @@
 
 namespace App\Services\Mail;
 
-use App\Models\User;
 use Resend;
 use RuntimeException;
 
 class ResendEmailService
 {
-    public  function sendVerificationEmail(User $user, string $url): void
+    /**
+     * @param  array<string, mixed>  $variaveis
+     */
+    public function sendEmail(string $destinatario, string $templateId, array $variaveis = []): void
     {
-        $apiKey = (string) config('services.resend.key');
-        $templateId = (string) config('services.resend.welcome_template_id');
-        $fromAddress = (string) config('mail.from.address');
-        $fromName = (string) config('mail.from.name');
+        $chaveApi = (string) config('services.resend.key');
+        $emailRemetente = (string) config('mail.from.address');
+        $nomeRemetente = (string) config('mail.from.name');
 
-        if ($apiKey === '' || $templateId === '') {
+        if ($chaveApi === '' || $templateId === '') {
             throw new RuntimeException('Configurações do Resend ausentes.');
         }
 
-        if ($fromAddress === '') {
+        if ($emailRemetente === '') {
             throw new RuntimeException('Endereço MAIL_FROM_ADDRESS não configurado.');
         }
 
-        $from = $fromName !== '' ? sprintf('%s <%s>', $fromName, $fromAddress) : $fromAddress;
+        $remetente = $nomeRemetente !== ''
+            ? sprintf('%s <%s>', $nomeRemetente, $emailRemetente)
+            : $emailRemetente;
 
-        $resend = Resend::client($apiKey);
-
-        $resend->emails->send([
-            'from' => $from,
-            'to' => [$user->email],
+        $dados = [
+            'from' => $remetente,
+            'to' => $destinatario,
             'template' => [
                 'id' => $templateId,
-                'variables' => [
-                    'first_name' => $user->name,
-                    'url' => $url,
-                ],
             ],
-        ]);
+        ];
+
+        if ($variaveis !== []) {
+            $dados['template']['variables'] = $variaveis;
+        }
+
+        Resend::client($chaveApi)->emails->send($dados);
     }
 }
