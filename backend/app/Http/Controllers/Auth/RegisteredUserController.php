@@ -14,8 +14,13 @@ class RegisteredUserController extends Controller
 
     public function store(RegisteredUserRequest $request): JsonResponse
     {
-        return UserResource::make( $this->registeredUserService->createUser($request->validated()))
-            ->additional(['message' => 'Usuário cadastrado com sucesso.'])
+        $user = $this->registeredUserService->createUser($request->validated());
+
+        return UserResource::make($user)
+            ->additional([
+                'message' => 'Usuário cadastrado com sucesso.',
+                'hash' => $this->registeredUserService->generateEmailHash($user->email, 30),
+            ])
             ->response()
             ->setStatusCode(JsonResponse::HTTP_CREATED);
     }

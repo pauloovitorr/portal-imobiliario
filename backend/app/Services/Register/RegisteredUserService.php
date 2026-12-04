@@ -4,6 +4,7 @@ namespace App\Services\Register;
 
 use App\Events\UserRegistered;
 use App\Models\User;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -22,14 +23,14 @@ class RegisteredUserService
                 $normalizedEmail = mb_strtolower(trim((string) $data['email']));
                 $normalizedPhone = preg_replace('/\D+/', '', (string) $data['telefone']);
 
-                $user  = User::create([
+                $user = User::create([
                     'name' => trim((string) $data['nome']),
                     'email' => $normalizedEmail,
                     'telefone' => $normalizedPhone,
                     'password' => $data['senha'],
                 ]);
 
-                DB::afterCommit(function() use ($user): void {
+                DB::afterCommit(function () use ($user): void {
                     event(new UserRegistered($user));
                 });
 
@@ -45,5 +46,15 @@ class RegisteredUserService
 
             throw $exception;
         }
+    }
+
+    public function generateEmailHash(string $email, int $minutes = 30): string
+    {
+        $payload = json_encode([
+            'email' => mb_strtolower(trim($email)),
+            'expires_at' => now()->addMinutes($minutes)->timestamp,
+        ], JSON_THROW_ON_ERROR);
+
+        return Crypt::encryptString($payload);
     }
 }
