@@ -48,12 +48,19 @@ class RegisteredUserService
         }
     }
 
-    public function generateEmailHash(string $email, int $minutes = 30): string
+    public function generateEmailHash(string $email, ?int $minutes): string
     {
-        $payload = json_encode([
-            'email' => mb_strtolower(trim($email)),
-            'expires_at' => now()->addMinutes($minutes)->timestamp,
-        ], JSON_THROW_ON_ERROR);
+
+        if ($minutes === null) {
+            $payload = json_encode([
+                'email' => mb_strtolower(trim($email)),
+            ], JSON_THROW_ON_ERROR);
+        } else {
+            $payload = json_encode([
+                'email' => mb_strtolower(trim($email)),
+                'expires_at' => now()->addMinutes($minutes)->timestamp,
+            ], JSON_THROW_ON_ERROR);
+        }
 
         return Crypt::encryptString($payload);
     }

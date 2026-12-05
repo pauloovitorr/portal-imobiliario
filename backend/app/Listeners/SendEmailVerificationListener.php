@@ -24,14 +24,22 @@ class SendEmailVerificationListener implements ShouldQueue
     {
         $templateId = (string) config('services.resend.ativar_conta_template_id');
 
-        $url = URL::temporarySignedRoute(
-            'email.verify',
-            now()->addMinutes(1),
-            ['id' => $event->user->id, 'hash' => sha1($event->user->email)]
-        );
+        $parametros = [
+            'id' => $event->user->id,
+            'hash' => sha1($event->user->email),
+        ];
 
-        $dados = ['first_name' => $event->user->name, 'url' => $url];
+        $urlApi = URL::signedRoute( 'email.verify', ['id' => $event->user->id, 'hash' => sha1($event->user->email)]);
 
-        $this->resendEmailService->sendEmail(  $event->user->email, $templateId, $dados);
+        $frontendUrl = rtrim((string) env('FRONTEND_URL', 'http://localhost:3000'), '/');
+
+        $dados = [
+            'first_name' => $event->user->name,
+            'url' => "{$frontendUrl}/email-verificado?"
+                .http_build_query($parametros, '', '&', PHP_QUERY_RFC3986)
+                .'&'.parse_url($urlApi, PHP_URL_QUERY),
+        ];
+
+        $this->resendEmailService->sendEmail($event->user->email, $templateId, $dados);
     }
 }

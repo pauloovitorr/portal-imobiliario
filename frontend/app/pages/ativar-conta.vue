@@ -1,42 +1,57 @@
 <script setup lang="ts">
 import { Mail } from "@lucide/vue";
 
-definePageMeta({ layout: false });
+definePageMeta({ layout: false, key: (route) => route.fullPath });
 useSeoMeta({ title: "Ativar conta" });
 
 const route = useRoute();
-const emailCadastro = ref('');
-const hashCadastro = route.query.hash || "";
-
 const { apiRequest } = useApiRequest();
+const emailCadastro = ref("");
+const statusAviso = ref("");
 
-onBeforeMount(async () => {
-  if (!hashCadastro) {
-    // Se não tiver o hash, redireciona para a página de cadastro
-    return navigateTo("/anunciar");
+async function consultarAviso() {
+  const hash = route.query.hash;
+  if (hash === undefined) return;
+
+  if (typeof hash !== "string" || !hash) {
+    statusAviso.value = "Não foi possível identificar este aviso de cadastro.";
+    return;
   }
 
   try {
-    const response = await apiRequest(`/email/verify/${hashCadastro}`, {
-      method: "GET",
-    });
+    const resposta = await apiRequest<{
+      valido: boolean;
+      email?: string;
+      verificado?: boolean;
+    }>(`/email/verify/${encodeURIComponent(hash)}`);
 
-    if(response.valido){
-      emailCadastro.value = response?.email || '';
+    if (resposta.verificado) {
+      statusAviso.value = "Seu e-mail já foi confirmado.";
+    } else if (resposta.valido) {
+      emailCadastro.value = resposta.email ?? "";
     }
 
-    if (response?.data?.activated) {
-      // Se a conta já estiver ativada, redireciona para a página de login
-      return navigateTo("/login");
-    }
-  } catch (error) {
-    console.error("Erro ao verificar o e-mail:", error);
+  } catch (erro) {
+    const falha = erro as { statusCode?: number; data?: { motivo?: string; verificado?: boolean }};
+
+    if (falha.data?.verificado)
+      statusAviso.value = "Seu e-mail já foi confirmado.";
+    else if (falha.data?.motivo === "expirado")
+      statusAviso.value =
+        "Este aviso de cadastro expirou. Use o link de ativação recebido por e-mail.";
+    else if (falha.statusCode === 422)
+      statusAviso.value =
+        "Não foi possível identificar este aviso de cadastro.";
+    else if (falha.statusCode === 429)
+      statusAviso.value =
+        "Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.";
+    else
+      statusAviso.value =
+        "Não foi possível consultar o aviso de cadastro agora.";
   }
-});
+}
 
-
-
-
+onMounted(consultarAviso);
 </script>
 
 <template>
@@ -55,6 +70,9 @@ onBeforeMount(async () => {
       </div>
 
       <h1 id="titulo-ativacao">Confira seu e-mail</h1>
+      <p v-if="statusAviso" class="orientacao-ativacao" role="status">
+        {{ statusAviso }}
+      </p>
       <div v-if="emailCadastro">
         <p class="orientacao-ativacao">Enviamos um link de ativação para:</p>
         <p class="email-cadastro">{{ emailCadastro }}</p>
@@ -63,7 +81,7 @@ onBeforeMount(async () => {
       <section class="passos-ativacao" aria-labelledby="titulo-passos">
         <h2 id="titulo-passos">Como ativar sua conta</h2>
         <ol>
-          <li>Abra a caixa de entrada do e-mail acima.</li>
+          <li>Abra a caixa de entrada do e-mail usado no cadastro.</li>
           <li>Procure a mensagem enviada pelo <strong>Meu Lugar</strong>.</li>
           <li>Clique em <strong>Ativar conta</strong> na mensagem.</li>
         </ol>

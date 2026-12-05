@@ -23,6 +23,13 @@ Não implemente nem altere lógica de negócio, regras e validações do produto
 
 Consulte `nuxt.config.ts` antes de alterar comportamento de renderização, configuração pública, SEO, imagens ou integrações.
 
+### Preparação para deploy
+
+- Em desenvolvimento, o projeto mantém `ssr: false`. Antes do deploy, habilite SSR com `ssr: true` para as páginas públicas e preserve a regra de renderização no cliente para `/admin/**`.
+- Defina `NUXT_PUBLIC_SITE_URL` com a URL pública. No build de produção, confira o HTML entregue pelo servidor, as URLs canônicas, o sitemap, os dados estruturados Schema.org e as prévias Open Graph.
+- Com SSR habilitado, valide a geração do Nuxt OG Image. Se o deploy usar renderização apenas no cliente, desative o gerador com `ogImage: { enabled: false }` e reavalie o uso de Schema.org, pois os dados estruturados são adicionados no cliente.
+- O Sanctum usa `client.initialRequest: false` para evitar a consulta automática a `/api/user` na abertura da aplicação. Quando a interface precisar restaurar a sessão, defina em quais fluxos carregar a identidade.
+
 ## Rotas observadas
 
 | Arquivo | Rota Nuxt | Responsabilidade |

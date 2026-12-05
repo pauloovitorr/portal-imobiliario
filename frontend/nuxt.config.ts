@@ -54,6 +54,10 @@ export default defineNuxtConfig({
     // URL base do  backend Laravel
     baseUrl: process.env.NUXT_PUBLIC_BACKEND_URL,
 
+    client: {
+      initialRequest: false,
+    },
+
     // Mapeamento dos endpoints de autenticação que o Laravel Sanctum responde
     endpoints: {
       csrf: '/sanctum/csrf-cookie', // Rota que gera o token de proteção contra ataques CSRF

@@ -20,6 +20,7 @@ definePageMeta({
             <section class="login-panel" aria-labelledby="login-title">
                 <div class="login-content">
                     <header class="login-heading">
+                        <NuxtImg src="/meulugar.png" width="156" alt="Meu Lugar" format="webp" class="login-logo" />
                         <span class="login-eyebrow">Acesse sua conta</span>
                         <h1 id="login-title">Bem-vindo de volta!</h1>
                         <p>Entre para continuar sua jornada no Meu Lugar.</p>
@@ -98,6 +99,13 @@ definePageMeta({
 
 .login-heading {
     margin-bottom: var(--padding-xl);
+}
+
+.login-logo {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-bottom: var(--padding-md);
 }
 
 .login-eyebrow {

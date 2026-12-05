@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Map, Marker, NavigationControl, Popup, setWorkerUrl } from 'maplibre-gl';
+import { Map, Marker, NavigationControl, Popup, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
@@ -166,8 +166,10 @@ onMounted(() => {
         // F. CRIAÇÃO DOS MARCADORES DOS IMÓVEIS
         imoveis.forEach((imovel) => {
             const el = document.createElement('div');
-            el.className = 'price-marker';
-            el.innerText = imovel.preco;
+            const etiqueta = document.createElement('div');
+            etiqueta.className = 'price-marker';
+            etiqueta.textContent = imovel.preco;
+            el.append(etiqueta);
 
             const popup = new Popup({
                 offset: 25,
@@ -190,20 +192,21 @@ onMounted(() => {
                     popupAberto.remove();
                 }
                 popupAberto = popup;
-                el.classList.add('active');
+                etiqueta.classList.add('active');
             });
 
             popup.on('close', () => {
                 if (popupAberto === popup) {
                     popupAberto = null;
                 }
-                el.classList.remove('active');
+                etiqueta.classList.remove('active');
             });
 
             const marker = new Marker({
                 element: el,
                 anchor: 'center',
             })
+                .setSubpixelPositioning(true)
                 .setLngLat([imovel.lng, imovel.lat])
                 .setPopup(popup);
 
@@ -236,27 +239,32 @@ onMounted(() => {
         };
 
         // H. INTERAÇÃO COM OS CLUSTERS
-        map.on('click', 'clusters', (event) => {
-            if (!map) return;
+        let cliqueCluster = 0;
+        map.on('click', 'clusters', async (event) => {
+            const mapaAtual = map;
+            const feature = event.features?.[0];
+            const clusterId = feature?.properties?.cluster_id;
+            if (!mapaAtual || feature?.geometry.type !== 'Point' || typeof clusterId !== 'number') return;
 
-            const features = map.queryRenderedFeatures(event.point, { layers: ['clusters'] });
-            if (!features.length) return;
-
-            const clusterId = features[0].properties?.cluster_id;
-            if (clusterId === undefined) return;
-
-            const source = map.getSource('imoveis-source');
+            const source = mapaAtual.getSource<GeoJSONSource>('imoveis-source');
             if (!source) return;
 
-            (source as any).getClusterExpansionZoom(clusterId, (error: Error | null, zoom: number) => {
-                if (error || !map) return;
+            const cliqueAtual = ++cliqueCluster;
+            try {
+                const zoom = await source.getClusterExpansionZoom(clusterId);
+                if (map !== mapaAtual || cliqueAtual !== cliqueCluster) return;
 
-                map.easeTo({
-                    center: (features[0].geometry as any).coordinates,
-                    zoom: zoom + 1.5,
+                const [lng, lat] = feature.geometry.coordinates;
+                mapaAtual.easeTo({
+                    center: [lng + 360 * Math.round((event.lngLat.lng - lng) / 360), lat],
+                    zoom,
                     duration: 500,
                 });
-            });
+            } catch (error) {
+                if (map === mapaAtual && cliqueAtual === cliqueCluster) {
+                    console.error('Falha ao expandir o cluster:', error);
+                }
+            }
         });
 
         
