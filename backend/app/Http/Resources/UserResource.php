@@ -19,8 +19,8 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'telefone' => $this->telefone,
-            'data_verificacao_email' => $this->email_verified_at?->toIso8601String(),
-            'data_criacao' => $this->created_at?->toIso8601String(),
+            'data_verificacao_email' => $this->email_verified_at?->format('Y-m-d H:i'),
+            'data_criacao' => $this->created_at?->format('Y-m-d H:i'),
         ];
     }
 }

@@ -10,9 +10,9 @@ Informe o caminho desta pasta e descreva a mudança desejada, por exemplo:
 
 Consulte os documentos conforme a tarefa:
 
-- [`projeto-frontend.md`](./projeto-frontend.md): propósito do produto, stack, rotas e organização dos componentes.
+- [`projeto-frontend.md`](./projeto-frontend.md): desenvolvimento local, rotas, componentes, integração de conta e preparação para deploy.
 - [`design-system.md`](./design-system.md): identidade visual, tokens CSS e convenções de estilo.
-- [`paginas-e-destinos-pendentes.md`](./paginas-e-destinos-pendentes.md): páginas existentes ou ainda não criadas e links/CTAs que permanecem sem destino funcional.
+- [`paginas-e-destinos-pendentes.md`](./paginas-e-destinos-pendentes.md): estado atual, dados demonstrativos e pendências por área.
 
 ## Referências de outros portais imobiliários
 
@@ -20,17 +20,19 @@ Quando uma tarefa exigir encontrar ou pesquisar outros portais imobiliários, co
 
 ## Princípios de implementação
 
+- Escolha nomes que deixem clara a função de cada trecho. Organize as regras de validação juntas e mantenha o fluxo de envio fácil de acompanhar.
+- Escreva comentários curtos em primeira pessoa nos pontos que exigem contexto. Por exemplo, “Aguardo a confirmação antes de redirecionar”. Explique a decisão e evite narrar operações evidentes.
 - Priorize simplicidade e mudanças pequenas, focadas no pedido. Leia o arquivo atual antes de editar; preserve código, conteúdo e alterações existentes que não façam parte da tarefa.
 - Não substitua arquivos inteiros nem reformule componentes quando um ajuste localizado resolver o problema.
 - Mantenha cada estilo junto do componente que renderiza os elementos. Estilos compartilhados ficam no componente compartilhado; estilos específicos de página ficam na página. Evite `:deep`, seletores globais e regras que atravessam componentes.
 - Reutilize componentes existentes quando houver uma responsabilidade realmente compartilhada. Não crie componentes, props, abstrações ou arquivos auxiliares apenas para organizar poucas regras locais.
-- Altere template/markup somente quando necessário para a apresentação. Use CSS como primeira opção; adicione JavaScript apenas para uma interação visual que não possa ser resolvida de forma declarativa.
+- Para tarefas visuais, priorize HTML semântico e CSS. Prefira animações e estados em CSS aos componentes de transição do Vue. Use JavaScript quando a interação exigir controle de estado ou do navegador.
 - Reutilize tokens do design system. Para propriedades sem token apropriado, use valores diretos simples, sem criar variáveis globais desnecessárias.
 - Evite alterações em arquivos fora do escopo e não remova mudanças preexistentes de outras tarefas.
 
 ## Papel, missão e limites
 
-Atue como web designer experiente em produtos digitais imobiliários. A missão é ajustar **somente a apresentação visual** do frontend existente: estrutura/markup HTML dos templates Vue, CSS e, quando necessário, JavaScript restrito a interações de apresentação. Projete para pessoas que buscam imóveis para comprar, alugar ou conhecer lançamentos. Equilibre apresentação visual atraente, leitura rápida de informações, confiança e facilidade de contato ou pesquisa.
+Projete para pessoas que buscam imóveis para comprar, alugar ou conhecer lançamentos. Para tarefas de interface, concentre o trabalho em apresentação. Quando o pedido incluir uma integração no frontend, confirme o contrato existente antes de alterar chamadas ou navegação. Mudanças no backend exigem autorização específica.
 
 Não trate o projeto como uma tela isolada: preserve a identidade visual e a consistência entre a home, a listagem, os detalhes do imóvel e os demais componentes relacionados.
 
@@ -41,7 +43,7 @@ Não trate o projeto como uma tela isolada: preserve a identidade visual e a con
 - Implementar ou corrigir interações estritamente visuais necessárias ao layout, como abrir/fechar um menu, alternar abas de apresentação ou expandir um accordion.
 - Preservar e melhorar responsividade, estados visuais, acessibilidade e comportamento de apresentação.
 
-### Fora do escopo
+### Fora do escopo de tarefas visuais
 
 - Não alterar nem criar lógica de negócio, regras do produto, validações funcionais ou cálculos.
 - Não alterar chamadas de API, integrações, modelos/dados, autenticação, autorização, persistência ou estado funcional do produto.

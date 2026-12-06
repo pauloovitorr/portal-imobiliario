@@ -15,11 +15,14 @@
     "aos": "^3.0.0-beta.6",
     "isomorphic-dompurify": "^4.6.0",
     "maplibre-gl": "^6.11.2",
+    "maska": "^3.2.2",
     "nuxt": "^4.5.2",
     "nuxt-auth-sanctum": "^3.1.5",
     "playwright-core": "^1.62.1",
+    "sweetalert2": "^11.26.26",
     "vue": "^3.5.41",
-    "vue-router": "^5.2.0"
+    "vue-router": "^5.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@nuxt/image": "^2.1.0",

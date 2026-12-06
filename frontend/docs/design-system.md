@@ -102,3 +102,11 @@ Verifique se um padrão global atende ao componente antes de criar regras locais
 2. Prefira estilos locais ao componente para particularidades que não são um padrão compartilhado.
 3. Só introduza ou altere um token global quando houver necessidade reutilizável; atualize esta referência junto com a fonte de verdade.
 4. Não copie uma paleta, um breakpoint ou um raio de outro produto sem necessidade explícita.
+
+## Padrões em uso
+
+- Escreva nomes de classes CSS em português, como `cabecalho-login` e `formulario-cadastro`. Mantenha os seletores no componente que renderiza os elementos.
+- Na home, use `--espaco-entre-blocos` para as transições principais. Estatísticas usa `--color-accent-600` com cards brancos e texto claro. O rodapé usa `--color-accent-800`.
+- Na listagem, mantenha os campos em superfícies brancas. Opções de finalidade e características compartilham bordas, cantos e estado selecionado em vinho. No mapa, aplique efeitos ao conteúdo interno da etiqueta para preservar a posição gerenciada pelo MapLibre.
+- Na galeria do imóvel, use superfícies translúcidas com `--bg-glass-card` e `--border-glass-card`, imagens arredondadas e um controle de fechar visível. Para animações pontuais, prefira CSS e respeite `prefers-reduced-motion`.
+- Nas telas de conta, use o logotipo do Meu Lugar, títulos com Lora, ações em vinho, foco visível e espaçamentos da escala existente.

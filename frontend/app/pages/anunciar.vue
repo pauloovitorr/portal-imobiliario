@@ -1,83 +1,140 @@
 <script setup lang="ts">
+import { z } from "zod";
+import type { FetchError } from "ofetch";
+
+type ErroCadastro = {
+  errors?: Record<string, string[]>;
+  message?: string;
+};
+
 definePageMeta({
   layout: false,
 });
 
 const { apiRequest } = useApiRequest();
 
-// Inputs do formulário de cadastro
+const { $swal } = useNuxtApp();
+
 const nome = ref("");
 const email = ref("");
 const telefone = ref("");
 const senha = ref("");
 const confirmacaoSenha = ref("");
-
 const carregando = ref(false);
-const erroFormulario = ref("");
 
-const envioFormulario = async () => {
+const regrasCadastro = z
+  .object({
+    nome: z
+      .string()
+      .trim()
+      .min(4, "Informe um nome com pelo menos 4 caracteres.")
+      .max(255, "O nome pode ter até 255 caracteres."),
+    email: z
+      .string()
+      .trim()
+      .max(255, "O e-mail pode ter até 255 caracteres.")
+      .pipe(z.email("Informe um endereço de e-mail válido.")),
+    telefone: z
+      .string()
+      .regex(
+        /^\(\d{2}\) \d{4,5}-\d{4}$/,
+        "Informe um telefone completo com DDD.",
+      ),
+    senha: z
+      .string()
+      .min(8, "A senha deve ter pelo menos 8 caracteres.")
+      .max(16, "A senha pode ter até 16 caracteres."),
+    // Uso o nome que o Laravel espera para confirmar a senha.
+    senha_confirmation: z.string().min(1, "Confirme sua senha."),
+  })
+  .refine((dados) => dados.senha === dados.senha_confirmation, {
+    path: ["senha_confirmation"],
+    message: "As senhas não coincidem.",
+  });
+
+async function enviarCadastro() {
   if (carregando.value) return;
-  erroFormulario.value = "";
 
-  if (senha.value !== confirmacaoSenha.value) {
-    erroFormulario.value = "As senhas não coincidem.";
+  const resultado = regrasCadastro.safeParse({
+    nome: nome.value,
+    email: email.value,
+    telefone: telefone.value,
+    senha: senha.value,
+    senha_confirmation: confirmacaoSenha.value,
+  });
+  if (!resultado.success) {
+    const problema = resultado.error.issues[0]!;
+    await $swal.fire({
+      icon: "warning",
+      title: "Confira seus dados",
+      text: problema.message,
+    });
+    // Uso o nome do campo indicado pelo Zod para devolver o foco ao input.
+    const campo = String(problema.path[0]);
+    document.getElementById(`cadastro-${campo}`)?.focus();
     return;
   }
 
   carregando.value = true;
+  // Abro o alerta sem await para iniciar a requisição enquanto ele está visível.
+  void $swal.fire({
+    title: "Criando sua conta…",
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    showConfirmButton: false,
+    didOpen: () => $swal.showLoading(),
+  });
+
   try {
-    // O apiRequest já busca o CSRF por ser POST e já usa a baseURL do backend
-    const response = await apiRequest("register", {
+    const resposta = await apiRequest<{ hash: string }>("/register", {
       method: "POST",
-      body: {
-        nome: nome.value,
-        email: email.value,
-        telefone: telefone.value,
-        senha: senha.value,
-        senha_confirmation: confirmacaoSenha.value,
-      },
+      body: resultado.data,
     });
-
-    const hashRetornado = response?.hash;
-
-    return navigateTo({
-      path: "/ativar-conta",
-      query: { hash: hashRetornado },
+    // Espero a pessoa confirmar o sucesso antes de ir para a ativação.
+    await $swal.fire({
+      icon: "success",
+      title: "Conta criada!",
+      text: "Confira seu e-mail para ativar a conta.",
+      confirmButtonText: "Continuar",
+      allowOutsideClick: false,
+      allowEscapeKey: false,
     });
-  } catch (error: any) {
-    console.error("Erro ao enviar o formulário:", error);
-
-    // Se o Laravel devolver erros de validação por campo (error.data.errors)
-    const validationErrors = error?.data?.errors;
-    if (validationErrors && typeof validationErrors === "object") {
-      const primeiroCampo = Object.keys(validationErrors)[0];
-      erroFormulario.value =
-        validationErrors[primeiroCampo]?.[0] ||
-        error?.data?.message ||
-        "Verifique os dados informados.";
-    } else {
-      erroFormulario.value =
-        error?.data?.message || "Não foi possível concluir o cadastro.";
-    }
+    await navigateTo({ path: "/ativar-conta", query: { hash: resposta.hash } });
+    
+  } catch (error) {
+    const dados = (error as FetchError<ErroCadastro>)?.data;
+    const primeiroErro = Object.values(dados?.errors ?? {}).flat()[0];
+    await $swal.fire({
+      icon: "error",
+      title: "Não foi possível concluir o cadastro",
+      text:
+        primeiroErro ||
+        dados?.message ||
+        "Confira sua conexão e tente novamente.",
+    });
   } finally {
     carregando.value = false;
   }
-};
+}
 </script>
 
 <template>
-  <main class="announce-page">
-    <div class="announce-layout">
-      <section class="announce-panel" aria-labelledby="announce-title">
-        <div class="announce-content">
-          <header class="announce-heading">
-            <span class="announce-eyebrow">Crie sua conta</span>
+  <main class="pagina-cadastro">
+    <div class="estrutura-cadastro">
+      <section class="painel-cadastro" aria-labelledby="announce-title">
+        <div class="conteudo-cadastro">
+          <header class="cabecalho-cadastro">
+            <span class="chamada-cadastro">Crie sua conta</span>
             <h1 id="announce-title">Seu próximo anúncio começa aqui</h1>
             <p>Preencha seus dados para começar a anunciar no Meu Lugar.</p>
           </header>
 
-          <form class="announce-form" @submit.prevent="envioFormulario">
-            <div class="announce-field">
+          <form
+            class="formulario-cadastro"
+            novalidate
+            @submit.prevent="enviarCadastro"
+          >
+            <div class="campo-cadastro">
               <label for="cadastro-nome">Nome completo</label>
               <input
                 id="cadastro-nome"
@@ -90,7 +147,7 @@ const envioFormulario = async () => {
               />
             </div>
 
-            <div class="announce-field">
+            <div class="campo-cadastro">
               <label for="cadastro-email">E-mail</label>
               <input
                 id="cadastro-email"
@@ -103,20 +160,21 @@ const envioFormulario = async () => {
               />
             </div>
 
-            <div class="announce-field">
+            <div class="campo-cadastro">
               <label for="cadastro-telefone">Telefone</label>
               <input
                 id="cadastro-telefone"
-                name="telephone"
+                name="telefone"
                 type="tel"
                 placeholder="(00) 00000-0000"
                 autocomplete="tel"
                 required
                 v-model="telefone"
+                v-maska="{ mask: ['(##) ####-####', '(##) #####-####'] }"
               />
             </div>
 
-            <div class="announce-field">
+            <div class="campo-cadastro">
               <label for="cadastro-senha">Senha</label>
               <input
                 id="cadastro-senha"
@@ -125,21 +183,20 @@ const envioFormulario = async () => {
                 placeholder="Crie uma senha"
                 autocomplete="new-password"
                 minlength="8"
-                pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}"
-                title="Use no mínimo 8 caracteres, incluindo letras e números."
+                maxlength="16"
                 aria-describedby="cadastro-senha-ajuda"
                 required
                 v-model="senha"
               />
               <small id="cadastro-senha-ajuda">
-                Use no mínimo 8 caracteres, incluindo letras e números.
+                Use de 8 a 16 caracteres.
               </small>
             </div>
 
-            <div class="announce-field">
-              <label for="cadastro-senha-confirmacao">Confirme a senha</label>
+            <div class="campo-cadastro">
+              <label for="cadastro-senha_confirmation">Confirme a senha</label>
               <input
-                id="cadastro-senha-confirmacao"
+                id="cadastro-senha_confirmation"
                 v-model="confirmacaoSenha"
                 name="senha_confirmation"
                 type="password"
@@ -149,35 +206,28 @@ const envioFormulario = async () => {
               />
             </div>
 
-            <p v-if="erroFormulario" class="announce-error" role="alert">
-              {{ erroFormulario }}
-            </p>
-            <button
-              class="announce-submit"
-              type="submit"
-              :disabled="carregando"
-            >
+            <button class="botao-cadastro" type="submit" :disabled="carregando">
               {{ carregando ? "Criando conta…" : "Criar conta" }}
             </button>
           </form>
 
-          <p class="announce-switch">
+          <p class="alternativa-cadastro">
             Já tem uma conta?
             <NuxtLink to="/entrar">Entrar</NuxtLink>
           </p>
-          <NuxtLink class="announce-portal-link" to="/"
+          <NuxtLink class="link-portal-cadastro" to="/"
             >Acessar portal</NuxtLink
           >
         </div>
       </section>
 
-      <aside class="announce-image">
+      <aside class="imagem-cadastro">
         <NuxtImg
           src="/cadastro.png"
           alt="Profissionais do mercado imobiliário reunidos em um evento"
           format="webp"
           loading="lazy"
-          class="announce-image-content"
+          class="foto-cadastro"
         />
       </aside>
     </div>
@@ -185,7 +235,7 @@ const envioFormulario = async () => {
 </template>
 
 <style scoped>
-.announce-page {
+.pagina-cadastro {
   width: 100%;
   height: 100vh;
   height: 100dvh;
@@ -193,33 +243,33 @@ const envioFormulario = async () => {
   background: var(--bg-surface);
 }
 
-.announce-layout {
+.estrutura-cadastro {
   display: grid;
   width: 100%;
   height: 100%;
   grid-template-columns: 35% 65%;
-  grid-template-areas: "form image";
+  grid-template-areas: "formulario imagem";
 }
 
-.announce-panel {
+.painel-cadastro {
   display: flex;
-  grid-area: form;
+  grid-area: formulario;
   align-items: center;
   justify-content: center;
   padding: clamp(var(--padding-lg), 4vw, var(--padding-2xl));
   background: var(--bg-surface);
 }
 
-.announce-content {
+.conteudo-cadastro {
   width: 100%;
   max-width: 520px;
 }
 
-.announce-heading {
+.cabecalho-cadastro {
   margin-bottom: var(--padding-xl);
 }
 
-.announce-eyebrow {
+.chamada-cadastro {
   display: inline-block;
   margin-bottom: var(--padding-xs);
   color: var(--color-accent-500);
@@ -227,7 +277,7 @@ const envioFormulario = async () => {
   font-weight: var(--font-semibold);
 }
 
-.announce-heading h1 {
+.cabecalho-cadastro h1 {
   color: var(--text-main);
   font-family: var(--font-secondary);
   font-size: clamp(var(--text-2xl), 3vw, var(--text-3xl));
@@ -235,30 +285,30 @@ const envioFormulario = async () => {
   line-height: var(--leading-tight);
 }
 
-.announce-heading p {
+.cabecalho-cadastro p {
   margin-top: var(--padding-xs);
   color: var(--text-muted);
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
 }
 
-.announce-form {
+.formulario-cadastro {
   display: grid;
   gap: 28px;
 }
 
-.announce-field {
+.campo-cadastro {
   display: grid;
   gap: var(--padding-2xs);
 }
 
-.announce-field label {
+.campo-cadastro label {
   color: var(--color-neutral-700);
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
 }
 
-.announce-field input {
+.campo-cadastro input {
   width: 100%;
   min-height: 48px;
   padding: 0 var(--padding-md);
@@ -273,27 +323,22 @@ const envioFormulario = async () => {
     box-shadow var(--transition-fast);
 }
 
-.announce-field input::placeholder {
+.campo-cadastro input::placeholder {
   color: var(--color-neutral-400);
 }
 
-.announce-field input:focus-visible {
+.campo-cadastro input:focus-visible {
   border-color: var(--color-accent-500);
   box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
-.announce-field small {
+.campo-cadastro small {
   color: var(--text-muted);
   font-size: var(--text-xs);
   line-height: var(--leading-normal);
 }
 
-.announce-error {
-  color: var(--color-accent-600);
-  font-size: var(--text-sm);
-}
-
-.announce-submit {
+.botao-cadastro {
   min-height: 48px;
   margin-top: var(--padding-xs);
   padding: var(--padding-sm) var(--padding-lg);
@@ -309,41 +354,41 @@ const envioFormulario = async () => {
     transform var(--transition-fast);
 }
 
-.announce-submit:hover {
+.botao-cadastro:hover {
   background: var(--color-accent-600);
 }
 
-.announce-submit:active {
+.botao-cadastro:active {
   transform: scale(0.99);
 }
 
-.announce-submit:focus-visible,
-.announce-switch a:focus-visible,
-.announce-portal-link:focus-visible {
+.botao-cadastro:focus-visible,
+.alternativa-cadastro a:focus-visible,
+.link-portal-cadastro:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 3px;
 }
 
-.announce-switch {
+.alternativa-cadastro {
   margin-top: var(--padding-xl);
   color: var(--text-muted);
   font-size: var(--text-sm);
   text-align: center;
 }
 
-.announce-switch a {
+.alternativa-cadastro a {
   margin-left: var(--padding-3xs);
   color: var(--color-accent-500);
   font-weight: var(--font-semibold);
   text-decoration: none;
 }
 
-.announce-switch a:hover {
+.alternativa-cadastro a:hover {
   color: var(--color-accent-600);
   text-decoration: underline;
 }
 
-.announce-portal-link {
+.link-portal-cadastro {
   display: block;
   margin-top: var(--padding-xs);
   color: var(--color-accent-500);
@@ -352,14 +397,14 @@ const envioFormulario = async () => {
   text-decoration: none;
 }
 
-.announce-portal-link:hover {
+.link-portal-cadastro:hover {
   color: var(--color-accent-600);
   text-decoration: underline;
 }
 
-.announce-image {
+.imagem-cadastro {
   position: relative;
-  grid-area: image;
+  grid-area: imagem;
   min-width: 0;
   height: 100vh;
   height: 100dvh;
@@ -367,7 +412,7 @@ const envioFormulario = async () => {
   background: var(--color-neutral-200);
 }
 
-.announce-image-content {
+.foto-cadastro {
   display: block;
   width: 100%;
   height: 100%;
@@ -375,7 +420,7 @@ const envioFormulario = async () => {
 }
 
 @media (max-width: 760px) {
-  .announce-page {
+  .pagina-cadastro {
     height: auto;
     min-height: 100vh;
     min-height: 100dvh;
@@ -383,46 +428,46 @@ const envioFormulario = async () => {
     overflow-y: auto;
   }
 
-  .announce-layout {
+  .estrutura-cadastro {
     height: auto;
     min-height: 100vh;
     min-height: 100dvh;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "form";
+    grid-template-areas: "formulario";
   }
 
-  .announce-panel {
+  .painel-cadastro {
     padding: var(--padding-xl);
   }
 
-  .announce-image {
+  .imagem-cadastro {
     display: none;
   }
 }
 
 @media (max-height: 760px) {
-  .announce-panel {
+  .painel-cadastro {
     padding-top: var(--padding-xs);
     padding-bottom: var(--padding-xs);
   }
 
-  .announce-heading {
+  .cabecalho-cadastro {
     margin-bottom: var(--padding-sm);
   }
 
-  .announce-form {
+  .formulario-cadastro {
     gap: var(--padding-xs);
   }
 
-  .announce-field input {
+  .campo-cadastro input {
     min-height: 40px;
   }
 
-  .announce-field {
+  .campo-cadastro {
     gap: var(--padding-3xs);
   }
 
-  .announce-switch {
+  .alternativa-cadastro {
     margin-top: var(--padding-sm);
   }
 }

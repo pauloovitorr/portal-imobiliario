@@ -1,78 +1,43 @@
 # Projeto e estrutura do frontend
 
-## Visão do produto
+O Meu Lugar reúne uma home pública, uma listagem por finalidade, tipo e cidade, detalhes de imóveis e telas de conta. As áreas de busca e imóveis ainda exibem dados demonstrativos. Cadastro e verificação de e-mail já têm integração no frontend, e o login está em andamento.
 
-O frontend atende o **Meu Lugar**, um portal imobiliário para descoberta de imóveis. A configuração de SEO descreve busca de casas, apartamentos e terrenos para compra, aluguel ou temporada. A interface pública contém uma página inicial, uma rota de listagem por finalidade/tipo/cidade e uma página de detalhes do imóvel.
+## Desenvolvimento local
 
-Ao trabalhar em uma interface, priorize a descoberta e comparação de imóveis: imagens claras, localização e atributos fáceis de localizar, preço legível e caminhos evidentes para pesquisa ou contato. Mantenha o tom visual acolhedor e sofisticado que a tipografia e a paleta atuais sugerem, sem comprometer a clareza ou inventar regras comerciais.
+- Execute `npm install` e `npm run dev` na pasta `frontend`. A porta padrão do Nuxt é 3000. Execute `npm run build` para validar o build de produção.
+- O projeto usa Nuxt 4, Vue 3, TypeScript, Nuxt Image, Nuxt SEO, Pinia, Sanctum, Glide, MapLibre e AOS. A convenção para componentes públicos é a autoimportação pelo caminho, como `PublicHomeHero`.
+- Crie `frontend/.env` ao lado de `nuxt.config.ts` para a configuração local. Use `NUXT_PUBLIC_SITE_URL` para a origem pública, `NUXT_PUBLIC_BACKEND_URL` para a origem Laravel sem `/api`, `NUXT_PUBLIC_API_BASE` para a base Laravel com `/api`, e `NUXT_IMAGE_DOMAINS` para os domínios permitidos pelo Nuxt Image. Em desenvolvimento, use o mesmo host nas origens e nas URLs assinadas, inclusive a escolha entre `localhost` e `127.0.0.1`.
 
-## Missão de trabalho: apresentação visual
+## Rotas e pontos de entrada
 
-O escopo das tarefas descritas por este contexto é **apenas layout e apresentação**. Faça alterações em HTML dos templates Vue, CSS e JavaScript somente para interações visuais simples necessárias à apresentação — por exemplo, abrir/fechar um menu, alternar abas visuais ou expandir/recolher um accordion.
-
-Não implemente nem altere lógica de negócio, regras e validações do produto, cálculos, dados, estado funcional, integração/API, autenticação, persistência ou fluxos de navegação. Preserve o funcionamento existente. Se a solicitação não puder ser atendida sem mudar essas áreas, explique a dependência e limite a implementação à parte visual, salvo nova instrução explícita do usuário.
-
-## Stack e configuração
-
-- Nuxt 4 com Vue 3 e componentes em Single File Components (`.vue`), usando `<script setup lang="ts">` quando há lógica tipada.
-- Tokens globais em [`app/assets/css/base.css`](../app/assets/css/base.css); estilos globais e classes compartilhadas em [`app/assets/css/main.css`](../app/assets/css/main.css), que importa `base.css`. A folha global é registrada em `nuxt.config.ts`.
-- Módulos Nuxt configurados: SEO, otimização de imagens e Pinia.
-- A configuração atual usa `ssr: false`. A regra para `/admin/**` também desativa SSR.
-- A configuração pública de runtime inclui `backendUrl` e `apiBase`. O sitemap consulta uma origem configurável. Isso não implica que cada tela já consuma esses serviços.
-- A configuração do site define o nome `Meu Lugar`, locale `pt-BR`, URL configurável e descrição de busca.
-
-Consulte `nuxt.config.ts` antes de alterar comportamento de renderização, configuração pública, SEO, imagens ou integrações.
-
-### Preparação para deploy
-
-- Em desenvolvimento, o projeto mantém `ssr: false`. Antes do deploy, habilite SSR com `ssr: true` para as páginas públicas e preserve a regra de renderização no cliente para `/admin/**`.
-- Defina `NUXT_PUBLIC_SITE_URL` com a URL pública. No build de produção, confira o HTML entregue pelo servidor, as URLs canônicas, o sitemap, os dados estruturados Schema.org e as prévias Open Graph.
-- Com SSR habilitado, valide a geração do Nuxt OG Image. Se o deploy usar renderização apenas no cliente, desative o gerador com `ogImage: { enabled: false }` e reavalie o uso de Schema.org, pois os dados estruturados são adicionados no cliente.
-- O Sanctum usa `client.initialRequest: false` para evitar a consulta automática a `/api/user` na abertura da aplicação. Quando a interface precisar restaurar a sessão, defina em quais fluxos carregar a identidade.
-
-## Rotas observadas
-
-| Arquivo | Rota Nuxt | Responsabilidade |
+| Rota | Arquivo em `app/pages/` | Estado atual |
 | --- | --- | --- |
-| `app/pages/index.vue` | `/` | Composição da home com hero, destaques, banners, lançamentos, estatísticas, chamada para ação e notícias. |
-| `app/pages/[finalidade]/[tipo]/[cidade].vue` | `/:finalidade/:tipo/:cidade` | Página de listagem com filtros, resultados e alternância entre lista e mapa. |
-| `app/pages/imovel/[slug].vue` | `/imovel/:slug` | Página de detalhes de um imóvel. |
-| `app/pages/entrar.vue` | `/entrar` | Formulário visual de login; autenticação, envio e recuperação de senha ainda não integrados. |
-| `app/pages/anunciar.vue` | `/anunciar` | Formulário visual de cadastro com nome, e-mail, telefone e senha; cadastro/envio ainda não integrados. |
+| `/` | `index.vue` | Hero e busca, capitais, destaques, categorias, empreendimentos e lançamentos. O bloco final reúne Buscas populares, Notícias e Estatísticas, nessa ordem. |
+| `/:finalidade/:tipo/:cidade` | `[finalidade]/[tipo]/[cidade].vue` | Lista e mapa de imóveis demonstrativos. O título e as sugestões de cidade acompanham a rota. |
+| `/imovel/:slug` | `imovel/[slug].vue` | Detalhes demonstrativos, galeria, compartilhamento, anunciante, imóveis similares e buscas relacionadas. |
+| `/entrar` | `entrar.vue` | Formulário envia `POST /api/login`. O tratamento do sucesso e a atualização da sessão ainda estão em implementação. |
+| `/anunciar` | `anunciar.vue` | Cadastro com confirmação de senha e envio para `POST /api/register`. |
+| `/ativar-conta` | `ativar-conta.vue` | Aviso de envio do e-mail e instruções de ativação. |
+| `/email-verificado` | `email-verificado.vue` | Consulta a verificação assinada e apresenta o resultado da API. |
 
-Os nomes de rota são derivados dos caminhos dos arquivos do Nuxt. Confirme os parâmetros e a navegação nos consumidores antes de mudar uma rota.
+## Componentes e interações
 
-Notícias e imóveis favoritados aparecem como conteúdo/atalhos, mas não têm páginas próprias identificadas. Outros links ainda usam `#` ou destino vazio. As telas de login e cadastro têm apenas interface; autenticação, persistência e envio de dados não estão integrados. Consulte o [inventário de páginas e destinos pendentes](./paginas-e-destinos-pendentes.md) antes de assumir que esses destinos existem.
+- `app/components/public/home/` compõe a home. Buscas populares tem oito cidades com seis links de compra e aluguel por cidade, usando as rotas dinâmicas da listagem. O **Ver tudo** aponta para **Explore as capitais**. Cards de Capitais e Categorias usam uma rota demonstrativa fixa. Estatísticas encerra a home em uma faixa vinho e tem o botão **Criar conta**, que aponta para `/anunciar`.
+- `app/components/public/filtros/` reúne o painel lateral e o modal mobile, o resumo da busca, os cards de lista e o mapa. As sugestões de cidade trocam a rota mantendo finalidade e tipo, e limpam `bairros` ao trocar de cidade. Finalidade usa opções lado a lado. Dormitórios, Banheiros e Vagas vão de **Qualquer** a **5+**. Tipo, Cidade e Bairro usam selects.
+- `MapaImoveis.vue` usa MapLibre com fonte GeoJSON demonstrativa e clusters. O clique usa a expansão assíncrona do cluster, e o efeito de hover fica no conteúdo interno das etiquetas de preço. O MapLibre controla a posição do elemento externo.
+- `app/components/public/imovel/` concentra os detalhes. **Compartilhar** oferece cópia, WhatsApp e Facebook. **Explorar fotos** abre uma grade em diálogo nativo, com imagens locais ilustrativas de reserva quando as externas falham. O favorito tem estado local. Fale com o anunciante e Pergunte ao anunciante continuam demonstrativos. As tags de bairros levam à listagem com `?bairros=<slug>`.
+- A home e a lista reutilizam `capasImoveisDemonstrativos.ts`. Os Destaques e a listagem repetem a capa nos slides dos carrosséis Glide. Os quatro imóveis similares usam capas distintas. Os arquivos locais ficam em `public/home/`.
+- `app/layouts/default.vue` fornece navegação e rodapé públicos. As telas de conta usam `layout: false`. Existe um layout administrativo, e as rotas públicas acima são o escopo deste inventário.
 
-## Organização de componentes
+## Cadastro e verificação de e-mail
 
-Os componentes públicos ficam em `app/components/public/` e agrupam a UI por área:
+- Use `useApiRequest()` para as chamadas Laravel no frontend. Passe caminhos relativos à API, como `/register` e `/login`. O composable usa `config.public.apiBase` para montar o destino final e `config.public.backendUrl` para obter o cookie em `/sanctum/csrf-cookie`. As chamadas passam pelo cliente do Sanctum.
+- O cadastro envia `name`, `email`, `telefone`, `senha` e `senha_confirmation`. Após a resposta, encaminha para `/ativar-conta?hash=...` usando o valor retornado pelo Laravel. A página consulta `GET /api/email/verify/:hash` para obter o endereço e o estado do aviso. Acesso sem hash mantém as instruções genéricas.
+- O e-mail aponta para `/email-verificado?id=...&hash=...&signature=...`, com `expires` quando o Laravel emitir assinatura temporária. O listener atual usa `signedRoute`. O Nuxt repassa os parâmetros a `GET /api/email/verify/:id/:hash`, e o Laravel devolve JSON. Apenas `success` confirmado pela API mostra **Entrar na minha conta**. O acesso direto sem os dados do link exibe orientação para conferir o e-mail.
+- A configuração atual do Sanctum usa `client.initialRequest: false`, por isso abrir a home não dispara `/api/user`. A restauração de identidade, a experiência pós-login e a recuperação de senha ainda precisam de definição no frontend.
 
-- Raiz: elementos compartilhados, como `NavBar.vue`, `MenuDesktop.vue`, `MenuMobile.vue`, `Footer.vue` e `TituloSecao.vue`.
-- `/entrar` e `/anunciar` mantêm templates e estilos próprios porque a ordem dos painéis e a composição visual podem variar entre as páginas. Não crie um layout compartilhado para elas sem uma necessidade real de reutilização.
-- `home/`: hero e pesquisa inicial, cartões, seções de imóveis em destaque/lançamento, banners, estatísticas, chamada para ação e notícias.
-- `filtros/`: filtro da listagem, resumo da pesquisa, cartões de imóveis e visualização do mapa.
-- `imovel/`: breadcrumbs, galeria, descrição, título e formulário de contato.
-- Na página de detalhe, `LocalizacaoImovel.vue`, `PergunteAnunciante.vue` e `ImoveisSimilares.vue` complementam a descrição e o contato com localização demonstrativa, perguntas rápidas sem envio e cartões de imóveis similares com dados mockados.
-- `app/layouts/default.vue`: moldura pública com barra de navegação, conteúdo da rota e rodapé.
-- `app/layouts/admin.vue`: layout administrativo existente; confirme a implementação das páginas administrativas antes de pressupor fluxos disponíveis.
+## Preparação para deploy
 
-O Nuxt usa autoimportação de componentes segundo os nomes observados em templates, como `PublicHomeHero`. Siga o padrão de nomenclatura já utilizado. Não mova componentes entre grupos sem verificar todas as referências.
-
-Outras áreas presentes incluem `app/plugins/` para plugins de cliente, `app/utils/` para utilitários e `app/assets/` para CSS e imagens. A estrutura pode evoluir: confirme os arquivos atuais antes de documentar ou pressupor novas páginas, stores ou integrações.
-
-## Padrões de implementação observados
-
-- Componentes Vue encapsulam template/markup e estilos locais; estilos de componente normalmente usam `<style scoped>`. Para esta missão, altere o template e os estilos conforme necessário, preservando a lógica existente.
-- Priorize simplicidade e mudanças cirúrgicas. Leia o estado atual antes de editar, não sobrescreva arquivos inteiros e preserve código e alterações existentes fora do escopo.
-- Mantenha o CSS junto do componente responsável pelos elementos: estilos comuns no componente compartilhado e estilos específicos na página/componente correspondente. Evite `:deep`, CSS global e seletores que atravessem componentes; prefira ajustar a propriedade do estilo ou a estrutura.
-- Não crie componentes, props, arquivos auxiliares ou abstrações sem necessidade concreta de reutilização. Faça somente as mudanças de template necessárias, priorize CSS e use JavaScript apenas para interações visuais que realmente precisem dele.
-- Layouts compõem componentes compartilhados ao redor da página.
-- O CSS compartilhado usa custom properties definidas em `base.css`; consulte [`design-system.md`](./design-system.md).
-- Breakpoints são definidos nos próprios componentes e variam conforme o layout. Não há uma escala global de breakpoints estabelecida nos arquivos consultados.
-- Use props, eventos e estado reativo Vue de acordo com o componente existente. Não substitua interações por elementos semânticos inadequados nem remova estados acessíveis, como `aria-pressed`.
-- JavaScript só deve ser alterado para uma interação visual simples, sem inserir lógica de produto, buscar ou transformar dados funcionais, ou mudar integrações e fluxos.
-
-## Limites do que esta documentação afirma
-
-Os arquivos de configuração indicam pontos de integração com backend, API, sitemap e imagens, mas não são prova de que uma tela específica já esteja conectada ou que um fluxo esteja completo. Confira o componente e seus dados reais. Preserve conteúdo de demonstração quando ele estiver presente, a menos que a tarefa peça explicitamente uma integração ou substituição.
+- Em desenvolvimento, `ssr: false` é intencional. Antes do deploy, habilite `ssr: true` para as páginas públicas e preserve a regra de renderização no cliente para `/admin/**`. Valide o carregamento das bibliotecas de navegador, em especial MapLibre, Glide e AOS.
+- Defina `NUXT_PUBLIC_SITE_URL` com o endereço público. Confira HTML servido, metadados, URLs canônicas, Schema.org, sitemap e prévias Open Graph. O sitemap usa a fonte `/sitemap-urls` na API configurada.
+- Com SSR, valide a geração do Nuxt OG Image. Se optar por manter a renderização apenas no cliente, use `ogImage: { enabled: false }` para desativar o gerador e reavalie o uso de Schema.org. Confirme que a origem pública da API corresponde à origem das URLs que o Laravel assina.
