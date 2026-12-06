@@ -1,0 +1,228 @@
+.pagina-login {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.estrutura-login {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: 65% 35%;
+  grid-template-areas: "imagem formulario";
+  align-items: stretch;
+}
+
+.painel-login {
+  display: flex;
+  grid-area: formulario;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(var(--padding-lg), 4vw, var(--padding-2xl));
+  background: var(--bg-surface);
+}
+
+.conteudo-login {
+  width: 100%;
+  max-width: 520px;
+}
+
+.cabecalho-login {
+  margin-bottom: var(--padding-xl);
+}
+
+.logo-login {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: var(--padding-md);
+}
+
+.chamada-login {
+  display: inline-block;
+  margin-bottom: var(--padding-xs);
+  color: var(--color-accent-500);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+}
+
+.cabecalho-login h1 {
+  color: var(--text-main);
+  font-family: var(--font-secondary);
+  font-size: clamp(var(--text-2xl), 3vw, var(--text-3xl));
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-tight);
+}
+
+.cabecalho-login p {
+  margin-top: var(--padding-xs);
+  color: var(--text-muted);
+  line-height: var(--leading-normal);
+}
+
+.formulario-login {
+  display: grid;
+  gap: 28px;
+}
+
+.campo-login {
+  display: grid;
+  gap: var(--padding-2xs);
+}
+
+.campo-login label {
+  color: var(--color-neutral-700);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+}
+
+.campo-login input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--padding-md);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-md);
+  outline: none;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font: inherit;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.campo-login input::placeholder {
+  color: var(--color-neutral-400);
+}
+
+.campo-login input:focus-visible {
+  border-color: var(--color-accent-500);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.botao-login {
+  min-height: 48px;
+  margin-top: var(--padding-xs);
+  padding: var(--padding-sm) var(--padding-lg);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-500);
+  color: var(--color-neutral-0);
+  font: inherit;
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.botao-login:hover {
+  background: var(--color-accent-600);
+}
+
+.botao-login:active {
+  transform: scale(0.99);
+}
+
+.botao-login:focus-visible,
+.alternativa-login a:focus-visible,
+.link-portal-login:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.alternativa-login {
+  margin-top: var(--padding-xl);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.alternativa-login a {
+  margin-left: var(--padding-3xs);
+  color: var(--color-accent-500);
+  font-weight: var(--font-semibold);
+  text-decoration: none;
+}
+
+.alternativa-login a:hover {
+  color: var(--color-accent-600);
+  text-decoration: underline;
+}
+
+.link-portal-login {
+  display: block;
+  margin-top: var(--padding-xs);
+  color: var(--color-accent-500);
+  font-size: var(--text-sm);
+  text-align: center;
+  text-decoration: none;
+}
+
+.link-portal-login:hover {
+  color: var(--color-accent-600);
+  text-decoration: underline;
+}
+
+.imagem-login {
+  position: relative;
+  grid-area: imagem;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-neutral-200);
+}
+
+.foto-login {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 760px) {
+  .estrutura-login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "formulario";
+    align-items: center;
+  }
+
+  .painel-login {
+    max-width: 520px;
+    padding: var(--padding-xl);
+  }
+
+  .imagem-login {
+    display: none;
+  }
+}
+
+@media (max-height: 760px) {
+  .painel-login {
+    padding-top: var(--padding-xs);
+    padding-bottom: var(--padding-xs);
+  }
+
+  .cabecalho-login {
+    margin-bottom: var(--padding-sm);
+  }
+
+  .formulario-login {
+    gap: var(--padding-xs);
+  }
+
+  .campo-login input {
+    min-height: 40px;
+  }
+
+  .campo-login {
+    gap: var(--padding-3xs);
+  }
+
+  .alternativa-login {
+    margin-top: var(--padding-sm);
+  }
+}
