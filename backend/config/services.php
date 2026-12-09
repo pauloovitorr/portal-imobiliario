@@ -21,6 +21,7 @@ return [
     'resend' => [
         'key' => env('RESEND_API_KEY'),
         'ativar_conta_template_id' => env('RESEND_ATIVAR_CONTA_TEMPLATE_ID'),
+        'password_reset_template_id' => env('RESEND_PASSWORD_RESET_TEMPLATE_ID'),
     ],
 
     'ses' => [

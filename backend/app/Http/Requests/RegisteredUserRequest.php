@@ -24,7 +24,7 @@ class RegisteredUserRequest extends FormRequest
     {
         return [
             'nome' => ['required', 'string', 'min:4' ,'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'min:5', 'max:255', 'unique:users,email'],
             'telefone' => ['required', 'string', 'min:10' ,'max:15'],
             'senha' => ['required', 'string', 'min:8', 'max:16', 'confirmed'],
         ];
@@ -39,6 +39,7 @@ class RegisteredUserRequest extends FormRequest
             'email.required' => 'O campo email é obrigatório.',
             'email.string' => 'O campo email deve ser uma string.',
             'email.email' => 'O campo email deve ser um endereço de email válido.',
+            'email.min' => 'O campo email deve ter no mínimo 5 caracteres.',
             'email.max' => 'O campo email não pode ter mais de 255 caracteres.',
             'email.unique' => 'O email informado já está em uso.',
             'telefone.required' => 'O campo telefone é obrigatório.',

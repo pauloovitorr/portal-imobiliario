@@ -23,7 +23,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email' => ['required', 'string', 'email', 'min:5', 'max:255'],
             'senha' => ['required', 'string', 'min:8', 'max:16']
         ];
     }
@@ -34,6 +34,7 @@ class LoginRequest extends FormRequest
             'email.required' => 'O campo e-mail é obrigatório.',
             'email.string' => 'O campo e-mail deve ser um texto válido.',
             'email.email' => 'Informe um endereço de e-mail válido.',
+            'email.min' => 'O campo e-mail deve ter no mínimo :min caracteres.',
             'email.max' => 'O campo e-mail não pode ter mais de :max caracteres.',
 
             'senha.required' => 'O campo senha é obrigatório.',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RedefinirSenhaRequest;
 use App\Http\Resources\UserResource;
 use App\Services\Login\LoginService;
 use Illuminate\Http\JsonResponse;
@@ -38,6 +39,15 @@ class LoginController extends Controller
 
         return response()->json([
             'message' => 'Logout realizado com sucesso.',
+        ]);
+    }
+
+    public function redefinirSenha(RedefinirSenhaRequest $request): JsonResponse
+    {
+        $this->loginService->redefinirSenha( $request->email);
+
+        return response()->json([
+            'message' => 'Se o e-mail estiver cadastrado, você receberá instruções para redefinir sua senha.',
         ]);
     }
 }

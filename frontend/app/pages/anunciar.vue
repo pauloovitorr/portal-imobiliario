@@ -32,6 +32,7 @@ const regrasCadastro = z
     email: z
       .string()
       .trim()
+      .min(5, "O e-mail deve ter pelo menos 5 caracteres.")
       .max(255, "O e-mail pode ter até 255 caracteres.")
       .pipe(z.email("Informe um endereço de e-mail válido.")),
     telefone: z

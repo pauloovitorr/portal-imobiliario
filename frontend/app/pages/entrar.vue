@@ -15,6 +15,7 @@ const regrasLogin = z.object({
     .string()
     .trim()
     .min(1, "Informe seu e-mail.")
+    .min(5, "O e-mail deve ter pelo menos 5 caracteres.")
     .max(255, "O e-mail pode ter até 255 caracteres.")
     .pipe(z.email("Informe um endereço de e-mail válido.")),
   // Preservo os espaços da senha para enviar exatamente o que a pessoa digitou.
@@ -131,17 +132,22 @@ async function enviarLogin() {
               />
             </div>
 
-            <NuxtLink class="link-portal-login" to="/recuperar-senha">Esqueci minha senha</NuxtLink>
-
             <button class="botao-login" type="submit" :disabled="carregando">
               {{ carregando ? "Entrando…" : "Entrar" }}
             </button>
+
+            <nav class="alternativa-login opcoes-conta" aria-label="Opções de acesso">
+              <p>
+                Esqueceu sua senha?
+                <NuxtLink to="/redefinir-senha">Recuperar senha</NuxtLink>
+              </p>
+              <p>
+                Não tem conta?
+                <NuxtLink to="/anunciar">Criar sua conta</NuxtLink>
+              </p>
+            </nav>
           </form>
 
-          <p class="alternativa-login">
-            Não tem conta?
-            <NuxtLink to="/anunciar">Criar sua conta</NuxtLink>
-          </p>
           <NuxtLink class="link-portal-login" to="/">Acessar portal</NuxtLink>
         </div>
       </section>
@@ -150,3 +156,19 @@ async function enviarLogin() {
 </template>
 
 <style scoped src="~/assets/css/acesso-conta.css"></style>
+
+<style scoped>
+.botao-login {
+  margin-block: var(--padding-xs);
+}
+
+.opcoes-conta {
+  display: grid;
+  gap: var(--padding-xs);
+  margin-top: 0;
+}
+
+.link-portal-login {
+  margin-top: var(--padding-xl);
+}
+</style>

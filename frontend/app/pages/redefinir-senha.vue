@@ -1,20 +1,38 @@
 <script setup lang="ts">
 import { z } from "zod";
 
-definePageMeta({ layout: false });
+definePageMeta({ layout: false, key: (route) => route.fullPath });
 
 const rota = useRoute();
+const { apiRequest } = useApiRequest();
 const { $swal } = useNuxtApp();
 
-// Uso a query para escolher o formulário. A autorização para trocar a senha virá da API.
-const redefinir = computed(() => rota.query.redefinir === "1");
+const redefinir = ref(false);
 const email = ref("");
 const senha = ref("");
 const confirmacao = ref("");
 
+async function consultarHash() {
+  const hash = rota.query.hash;
+  if (typeof hash !== "string" || !hash.trim()) return;
+
+  try {
+    // Só exibo a nova senha depois que a API confirmar a validade do hash.
+    const resposta = await apiRequest<{ valido: boolean }>(
+      `/email/verify/${encodeURIComponent(hash)}`,
+    );
+    redefinir.value = resposta.valido === true;
+  } catch {
+    redefinir.value = false;
+  }
+}
+
+onMounted(consultarHash);
+
 const regrasEmail = z.object({
   email: z.string().trim()
     .min(1, "Informe seu e-mail.")
+    .min(5, "O e-mail deve ter pelo menos 5 caracteres.")
     .max(255, "O e-mail pode ter até 255 caracteres.")
     .pipe(z.email("Informe um endereço de e-mail válido.")),
 });

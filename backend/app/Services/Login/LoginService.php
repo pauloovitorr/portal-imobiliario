@@ -3,16 +3,19 @@
 namespace App\Services\Login;
 
 use App\Jobs\SendEmailVerificationJob;
+use App\Jobs\SendResetEmailJob;
 use App\Models\User;
+use App\Services\Mail\ResendEmailService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
-use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class LoginService
 {
+    public function __construct(private ResendEmailService $resendEmailService) {}
+
     /**
      * @param  array{email: string, senha: string}  $dadosLogin
      * @return array{mode: string, user: User, token?: string}
@@ -66,7 +69,7 @@ class LoginService
 
     /**
      * @throws AuthorizationException
-     * Eu reenvio o e-mail de verificação apenas uma vez por dia, para evitar spam e abuso. Se o usuário tentar reenviar mais de uma vez no mesmo dia, ele receberá uma mensagem informando que o limite diário foi atingido.
+     *                                Eu reenvio o e-mail de verificação apenas uma vez por dia, para evitar spam e abuso. Se o usuário tentar reenviar mais de uma vez no mesmo dia, ele receberá uma mensagem informando que o limite diário foi atingido.
      */
     private function handleUnverifiedEmail(User $user): void
     {
@@ -98,7 +101,7 @@ class LoginService
         );
     }
 
-    public function logout(?Authenticatable $user): string
+    public function logout(?User $user): string
     {
         $currentToken = $user?->currentAccessToken();
 
@@ -113,5 +116,14 @@ class LoginService
         }
 
         return 'web';
+    }
+
+    public function redefinirSenha(string $email): void
+    {
+        $user = User::where('email', $email)->first();
+
+        if ($user instanceof User) {
+            SendResetEmailJob::dispatch($user);
+        }
     }
 }

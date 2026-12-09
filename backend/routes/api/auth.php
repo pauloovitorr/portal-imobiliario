@@ -8,11 +8,11 @@ Route::controller(VerifyEmailController::class)
     ->group(function () {
         Route::get('/email/verify/{id}/{hash}', 'verifyEmail')
             ->name('email.verify')
-            ->middleware(['signed', 'throttle:6,1']);
+            ->middleware(['signed', 'throttle:5,1']);
 
         Route::get('/email/verify/{hash}', 'verifyEmailnotice')
             ->name('email.verification.notice')
-            ->middleware(['throttle:6,1']);
+            ->middleware(['throttle:5,1']);
     });
 
 Route::controller(LoginController::class)
@@ -24,4 +24,8 @@ Route::controller(LoginController::class)
         Route::post('/logout', 'logout')
             ->middleware(['auth:sanctum', 'throttle:logout'])
             ->name('logout');
+
+        Route::post('/redefinir-senha', 'redefinirSenha')
+            ->middleware('throttle:5,1')
+            ->name('redefinir-senha');
     });
