@@ -23,8 +23,8 @@ import imagemCta from '@/assets/imgs/geral/equipe.png'
                     </p>
 
                     <div class="cta-actions">
-                        <a href="/anunciar" class="cta-btn cta-btn-outline">
-                            Criar Conta e Anunciar
+                        <a href="/criar-conta" class="cta-btn cta-btn-outline">
+                            Criar conta
                         </a>
                     </div>
                 </div>

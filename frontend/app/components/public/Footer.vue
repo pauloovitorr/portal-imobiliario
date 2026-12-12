@@ -44,7 +44,7 @@
                 <div class="rodape-col">
                     <h4 class="rodape-titulo">Parceiros</h4>
                     <ul class="rodape-links">
-                        <li><a href="#">Anunciar Imóvel</a></li>
+                        <li><NuxtLink to="/criar-conta">Criar conta</NuxtLink></li>
                         <li><a href="#">Área do Corretor</a></li>
                         <li><a href="#">Cadastrar Imobiliária</a></li>
                     </ul>

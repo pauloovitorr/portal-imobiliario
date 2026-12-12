@@ -23,7 +23,7 @@ const estatisticas = [
                     Cada número expressa a confiança dos nossos clientes e a dedicação em transformar projetos 
                     em grandes histórias de sucesso.
                 </p>
-                <NuxtLink to="/anunciar" class="btn-primary estatisticas-cta">
+                <NuxtLink to="/criar-conta" class="btn-primary estatisticas-cta">
                     Criar conta
                 </NuxtLink>
             </div>

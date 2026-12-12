@@ -89,7 +89,7 @@ const handleClose = (): void => {
 
           <div class="acoes-mobile">
             <NuxtLink to="/entrar" class="btn-secondary" @click="handleClose">Entrar</NuxtLink>
-            <NuxtLink to="/anunciar" class="btn-primary" @click="handleClose">Anunciar Imóvel</NuxtLink>
+            <NuxtLink to="/criar-conta" class="btn-primary" @click="handleClose">Criar conta</NuxtLink>
           </div>
         </div>
       </aside>

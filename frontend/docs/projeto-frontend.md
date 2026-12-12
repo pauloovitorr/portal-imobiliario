@@ -16,13 +16,13 @@ O Meu Lugar reúne uma home pública, uma listagem por finalidade, tipo e cidade
 | `/:finalidade/:tipo/:cidade` | `[finalidade]/[tipo]/[cidade].vue` | Lista e mapa de imóveis demonstrativos. O título e as sugestões de cidade acompanham a rota. |
 | `/imovel/:slug` | `imovel/[slug].vue` | Detalhes demonstrativos, galeria, compartilhamento, anunciante, imóveis similares e buscas relacionadas. |
 | `/entrar` | `entrar.vue` | Formulário envia `POST /api/login`. O tratamento do sucesso e a atualização da sessão ainda estão em implementação. |
-| `/anunciar` | `anunciar.vue` | Cadastro com confirmação de senha e envio para `POST /api/register`. |
+| `/criar-conta` | `criar-conta.vue` | Cadastro com confirmação de senha e envio para `POST /api/register`. |
 | `/ativar-conta` | `ativar-conta.vue` | Aviso de envio do e-mail e instruções de ativação. |
 | `/email-verificado` | `email-verificado.vue` | Consulta a verificação assinada e apresenta o resultado da API. |
 
 ## Componentes e interações
 
-- `app/components/public/home/` compõe a home. Buscas populares tem oito cidades com seis links de compra e aluguel por cidade, usando as rotas dinâmicas da listagem. O **Ver tudo** aponta para **Explore as capitais**. Cards de Capitais e Categorias usam uma rota demonstrativa fixa. Estatísticas encerra a home em uma faixa vinho e tem o botão **Criar conta**, que aponta para `/anunciar`.
+- `app/components/public/home/` compõe a home. Buscas populares tem oito cidades com seis links de compra e aluguel por cidade, usando as rotas dinâmicas da listagem. O **Ver tudo** aponta para **Explore as capitais**. Cards de Capitais e Categorias usam uma rota demonstrativa fixa. Estatísticas encerra a home em uma faixa vinho e tem o botão **Criar conta**, que aponta para `/criar-conta`.
 - `app/components/public/filtros/` reúne o painel lateral e o modal mobile, o resumo da busca, os cards de lista e o mapa. As sugestões de cidade trocam a rota mantendo finalidade e tipo, e limpam `bairros` ao trocar de cidade. Finalidade usa opções lado a lado. Dormitórios, Banheiros e Vagas vão de **Qualquer** a **5+**. Tipo, Cidade e Bairro usam selects.
 - `MapaImoveis.vue` usa MapLibre com fonte GeoJSON demonstrativa e clusters. O clique usa a expansão assíncrona do cluster, e o efeito de hover fica no conteúdo interno das etiquetas de preço. O MapLibre controla a posição do elemento externo.
 - `app/components/public/imovel/` concentra os detalhes. **Compartilhar** oferece cópia, WhatsApp e Facebook. **Explorar fotos** abre uma grade em diálogo nativo, com imagens locais ilustrativas de reserva quando as externas falham. O favorito tem estado local. Fale com o anunciante e Pergunte ao anunciante continuam demonstrativos. As tags de bairros levam à listagem com `?bairros=<slug>`.

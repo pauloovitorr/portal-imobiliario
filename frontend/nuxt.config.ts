@@ -82,4 +82,8 @@ export default defineNuxtConfig({
     '~/assets/css/main.css'
   ],
 
+  pinia: {
+    storesDirs: ['./stores/**'], // auto importar dados da pasta ou sub-pastas
+  },
+
 })

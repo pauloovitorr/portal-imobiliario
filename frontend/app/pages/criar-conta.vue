@@ -122,12 +122,12 @@ async function enviarCadastro() {
 <template>
   <main class="pagina-cadastro">
     <div class="estrutura-cadastro">
-      <section class="painel-cadastro" aria-labelledby="announce-title">
+      <section class="painel-cadastro" aria-labelledby="titulo-cadastro">
         <div class="conteudo-cadastro">
           <header class="cabecalho-cadastro">
-            <span class="chamada-cadastro">Crie sua conta</span>
-            <h1 id="announce-title">Seu próximo anúncio começa aqui</h1>
-            <p>Preencha seus dados para começar a anunciar no Meu Lugar.</p>
+            <span class="chamada-cadastro">Meu Lugar</span>
+            <h1 id="titulo-cadastro">Criar conta</h1>
+            <p>Preencha seus dados para se cadastrar no Meu Lugar.</p>
           </header>
 
           <form

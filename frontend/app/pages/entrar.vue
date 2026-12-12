@@ -2,6 +2,9 @@
 import { z } from "zod";
 import type { FetchError } from "ofetch";
 
+
+const authStore = useAuthStore();
+
 definePageMeta({ layout: false });
 
 const { apiRequest } = useApiRequest();
@@ -55,19 +58,27 @@ async function enviarLogin() {
   });
 
   try {
-    await apiRequest("/login", { method: "POST", body: resultado.data });
-    await $swal.fire({
-      icon: "success",
-      title: "Login realizado com sucesso.",
+    const dadosUser = await apiRequest("/login", {
+      method: "POST",
+      body: resultado.data,
     });
+
+    authStore.setUser(dadosUser.data);
+
+    // Redireciono para a página inicial do portal.
+    await $swal.close();
+
+    navigateTo('/');
+
   } catch (error) {
     const falha = error as FetchError<{ message?: string }>;
     await $swal.fire({
       icon: "error",
       title: "Não foi possível entrar",
-      text: falha.statusCode === 401
-        ? "Usuário ou senha inválido."
-        : falha.data?.message || "Confira sua conexão e tente novamente.",
+      text:
+        falha.statusCode === 401
+          ? "Usuário ou senha inválido."
+          : falha.data?.message || "Confira sua conexão e tente novamente.",
     });
   } finally {
     carregando.value = false;
@@ -138,14 +149,17 @@ async function enviarLogin() {
               {{ carregando ? "Entrando…" : "Entrar" }}
             </button>
 
-            <nav class="alternativa-login opcoes-conta" aria-label="Opções de acesso">
+            <nav
+              class="alternativa-login opcoes-conta"
+              aria-label="Opções de acesso"
+            >
               <p>
                 Esqueceu sua senha?
                 <NuxtLink to="/redefinir-senha">Recuperar senha</NuxtLink>
               </p>
               <p>
                 Não tem conta?
-                <NuxtLink to="/anunciar">Criar sua conta</NuxtLink>
+                <NuxtLink to="/criar-conta">Criar sua conta</NuxtLink>
               </p>
             </nav>
           </form>
