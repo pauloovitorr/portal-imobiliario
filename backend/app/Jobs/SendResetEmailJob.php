@@ -24,10 +24,8 @@ class SendResetEmailJob implements ShouldQueue
 
     public array $backoff = [10, 30, 60];
 
-    public function __construct(private readonly User $user)
+    public function __construct(private readonly User $user, private readonly string $token)
     {
-        // Se usar fila dedicada para e-mails, ajuste aqui:
-        // $this->onQueue('emails');
         $this->onQueue('ativar_conta');
     }
 
@@ -38,9 +36,12 @@ class SendResetEmailJob implements ShouldQueue
         $nome = (string) $this->user->name;
         $email = (string) $this->user->email;
 
-        $emailHash = urlencode($this->generateEmailHash($email, 30));
+        $hash = Crypt::encryptString(json_encode([
+            'email' => $email,
+            'token' => $this->token,
+        ], JSON_THROW_ON_ERROR));
 
-        $urlRedefinirSenha = "{$frontendUrl}/redefinir-senha?hash={$emailHash}";
+        $urlRedefinirSenha = "{$frontendUrl}/redefinir-senha?hash=".rawurlencode($hash);
 
         $payload = [
             'first_name' => $nome,
@@ -57,20 +58,5 @@ class SendResetEmailJob implements ShouldQueue
             'email' => $this->user->email,
             'exception' => $exception?->getMessage(),
         ]);
-    }
-
-    private function generateEmailHash(string $email, ?int $minutes): string
-    {
-        $data = [
-            'email' => mb_strtolower(trim($email)),
-        ];
-
-        if ($minutes !== null) {
-            $data['expires_at'] = now()->addMinutes($minutes)->timestamp;
-        }
-
-        $payload = json_encode($data, JSON_THROW_ON_ERROR);
-
-        return Crypt::encryptString($payload);
     }
 }

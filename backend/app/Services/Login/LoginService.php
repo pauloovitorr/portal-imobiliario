@@ -5,17 +5,18 @@ namespace App\Services\Login;
 use App\Jobs\SendEmailVerificationJob;
 use App\Jobs\SendResetEmailJob;
 use App\Models\User;
-use App\Services\Mail\ResendEmailService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Passwords\PasswordBroker;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Password;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class LoginService
 {
-    public function __construct(private ResendEmailService $resendEmailService) {}
-
     /**
      * @param  array{email: string, senha: string}  $dadosLogin
      * @return array{mode: string, user: User, token?: string}
@@ -67,10 +68,8 @@ class LoginService
         ];
     }
 
-    /**
-     * @throws AuthorizationException
-     *                                Eu reenvio o e-mail de verificação apenas uma vez por dia, para evitar spam e abuso. Se o usuário tentar reenviar mais de uma vez no mesmo dia, ele receberá uma mensagem informando que o limite diário foi atingido.
-     */
+    // Eu reenvio o e-mail de verificação apenas uma vez por dia, para evitar spam e abuso. Se o usuário tentar reenviar mais de uma vez no mesmo dia, ele receberá uma mensagem informando que o limite diário foi atingido.
+
     private function handleUnverifiedEmail(User $user): void
     {
         $dailyCacheKey = "resend_verification_email:user:{$user->id}:".now()->toDateString();
@@ -118,12 +117,92 @@ class LoginService
         return 'web';
     }
 
-    public function redefinirSenha(string $email): void
+    public function linkRedefinirSenha(string $email): void
     {
+        // O Laravel busca o usuário pelo e-mail, gera o token e salva seu hash em password_reset_tokens.
+        // Em seguida, chama este callback com o usuário e o token original para o job montar o link.
+        Password::sendResetLink(
+            ['email' => $email],
+            function (User $user, string $token): void {
+                SendResetEmailJob::dispatch($user, $token);
+            }
+        );
+    }
+
+    public function validarLinkRedefinirSenha(string $hash): bool
+    {
+        try {
+            $dados = json_decode(
+                Crypt::decryptString($hash),
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
+        } catch (DecryptException|\JsonException) {
+            return false;
+        }
+
+        $email = $dados['email'] ?? null;
+        $token = $dados['token'] ?? null;
+
+        if (! is_string($email) || $email === '' || ! is_string($token) || $token === '') {
+            return false;
+        }
+
         $user = User::where('email', $email)->first();
 
-        if ($user instanceof User) {
-            SendResetEmailJob::dispatch($user);
+        if (! $user instanceof User) {
+            return false;
+        }
+
+        // Obtenho o serviço do Laravel que gerencia os tokens de redefinição de senha.
+        $broker = Password::broker();
+
+        // Confirmo o tipo do broker e verifico se o token pertence ao usuário e ainda está válido, sem consumi-lo.
+        return $broker instanceof PasswordBroker && $broker->tokenExists($user, $token);
+    }
+
+    public function redefinirSenha(string $senha, string $hash): void
+    {
+        $mensagemInvalido = 'O link de redefinição é inválido ou expirou.';
+
+        try {
+            $dados = json_decode(
+                Crypt::decryptString($hash),
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
+        } catch (DecryptException|\JsonException) {
+            throw new AuthorizationException($mensagemInvalido);
+        }
+
+        $email = $dados['email'] ?? null;
+        $token = $dados['token'] ?? null;
+
+        if (! is_string($email) || $email === '' || ! is_string($token) || $token === '') {
+            throw new AuthorizationException($mensagemInvalido);
+        }
+
+        // O Laravel busca o usuário pelo e-mail e verifica se o token corresponde ao dele
+        // e ainda está dentro do prazo. Se estiver válido, executa o callback abaixo.
+        $status = Password::reset(
+            [
+                'email' => $email,
+                'token' => $token,
+                'password' => $senha,
+            ],
+            function (User $user, string $password): void {
+                // O cast 'hashed' do model User aplica o hash ao atribuir a nova senha.
+                $user->password = $password;
+                $user->saveOrFail();
+            }
+        );
+
+        // Quando o callback termina com sucesso, o Laravel remove o token e retorna PASSWORD_RESET.
+        // Se retornar outro status, informo que o link é inválido ou expirou.
+        if ($status !== Password::PASSWORD_RESET) {
+            throw new AuthorizationException($mensagemInvalido);
         }
     }
 }

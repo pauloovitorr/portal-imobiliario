@@ -25,7 +25,16 @@ Route::controller(LoginController::class)
             ->middleware(['auth:sanctum', 'throttle:logout'])
             ->name('logout');
 
+        Route::post('/link-redefinir-senha', 'linkRedefinirSenha')
+            ->middleware('throttle:5,1')
+            ->name('link-redefinir-senha');
+
+        Route::post('/redefinir-senha/validar-link', 'validarLinkRedefinirSenha')
+            ->middleware('throttle:5,1')
+            ->name('validar-link-redefinir-senha');
+
         Route::post('/redefinir-senha', 'redefinirSenha')
             ->middleware('throttle:5,1')
             ->name('redefinir-senha');
+
     });

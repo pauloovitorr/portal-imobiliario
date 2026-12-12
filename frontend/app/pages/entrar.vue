@@ -61,11 +61,13 @@ async function enviarLogin() {
       title: "Login realizado com sucesso.",
     });
   } catch (error) {
-    const dados = (error as FetchError<{ message?: string }>)?.data;
+    const falha = error as FetchError<{ message?: string }>;
     await $swal.fire({
       icon: "error",
       title: "Não foi possível entrar",
-      text: dados?.message || "Confira sua conexão e tente novamente.",
+      text: falha.statusCode === 401
+        ? "Usuário ou senha inválido."
+        : falha.data?.message || "Confira sua conexão e tente novamente.",
     });
   } finally {
     carregando.value = false;

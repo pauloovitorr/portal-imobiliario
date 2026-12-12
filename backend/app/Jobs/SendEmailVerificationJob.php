@@ -73,6 +73,6 @@ class SendEmailVerificationJob implements ShouldQueue
             'signature' => $query['signature'] ?? '',
         ]);
 
-        return "{$frontendUrl}/email-verificado?{$params}";
+        return "{$frontendUrl}/email-verificado?".rawurlencode($params);
     }
 }

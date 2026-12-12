@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LinkRedefinirSenhaRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RedefinirSenhaRequest;
 use App\Http\Resources\UserResource;
@@ -42,12 +43,39 @@ class LoginController extends Controller
         ]);
     }
 
-    public function redefinirSenha(RedefinirSenhaRequest $request): JsonResponse
+    public function linkRedefinirSenha(LinkRedefinirSenhaRequest $request): JsonResponse
     {
-        $this->loginService->redefinirSenha( $request->email);
+        $this->loginService->linkRedefinirSenha($request->email);
 
         return response()->json([
-            'message' => 'Se o e-mail estiver cadastrado, você receberá instruções para redefinir sua senha.',
+            'message' => 'Se o e-mail estiver cadastrado, você receberá instruções para redefinir sua senha no e-mail informado.',
+        ]);
+    }
+
+    public function validarLinkRedefinirSenha(Request $request): JsonResponse
+    {
+        $dados = $request->validate([
+            'hash' => ['required', 'string'],
+        ]);
+
+        if (! $this->loginService->validarLinkRedefinirSenha($dados['hash'])) {
+            return response()->json([
+                'valido' => false,
+                'motivo' => 'O link é inválido ou expirou.',
+            ], 422);
+        }
+
+        return response()->json(['valido' => true]);
+    }
+
+    public function redefinirSenha(RedefinirSenhaRequest $request): JsonResponse
+    {
+        $dados = $request->validated();
+
+        $this->loginService->redefinirSenha($dados['senha'], $dados['hash']);
+
+        return response()->json([
+            'message' => 'Senha redefinida com sucesso.',
         ]);
     }
 }
