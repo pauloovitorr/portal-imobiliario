@@ -27,7 +27,7 @@ const handleClick = (): void => {
 
     <PublicMenuNavegacao />
 
-    <div class="actions-desktop">
+    <div v-if="!authStore.consultandoSessao" class="actions-desktop">
       <template v-if="!authStore.isAuthenticated">
         <NuxtLink to="/entrar" class="btn-icon" aria-label="Entrar para ver favoritos">
           <Heart class="icon" />
