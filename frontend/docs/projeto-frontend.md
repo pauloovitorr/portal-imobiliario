@@ -1,6 +1,6 @@
 # Projeto e estrutura do frontend
 
-O Meu Lugar reúne uma home pública, uma listagem por finalidade, tipo e cidade, detalhes de imóveis e telas de conta. As áreas de busca e imóveis ainda exibem dados demonstrativos. Cadastro e verificação de e-mail já têm integração no frontend, e o login está em andamento.
+O Meu Lugar reúne home, listagem, detalhes de imóveis e telas de conta. Busca e imóveis usam dados demonstrativos. O frontend já integra os fluxos de conta. O painel segue o padrão da [GUI dos anunciantes](./gui-anunciantes.md).
 
 ## Desenvolvimento local
 
@@ -15,10 +15,12 @@ O Meu Lugar reúne uma home pública, uma listagem por finalidade, tipo e cidade
 | `/` | `index.vue` | Hero e busca, capitais, destaques, categorias, empreendimentos e lançamentos. O bloco final reúne Buscas populares, Notícias e Estatísticas, nessa ordem. |
 | `/:finalidade/:tipo/:cidade` | `[finalidade]/[tipo]/[cidade].vue` | Lista e mapa de imóveis demonstrativos. O título e as sugestões de cidade acompanham a rota. |
 | `/imovel/:slug` | `imovel/[slug].vue` | Detalhes demonstrativos, galeria, compartilhamento, anunciante, imóveis similares e buscas relacionadas. |
-| `/entrar` | `entrar.vue` | Formulário envia `POST /api/login`. O tratamento do sucesso e a atualização da sessão ainda estão em implementação. |
+| `/entrar` | `entrar.vue` | Login via Sanctum, atualização do Pinia e retorno à home. |
 | `/criar-conta` | `criar-conta.vue` | Cadastro com confirmação de senha e envio para `POST /api/register`. |
 | `/ativar-conta` | `ativar-conta.vue` | Aviso de envio do e-mail e instruções de ativação. |
 | `/email-verificado` | `email-verificado.vue` | Consulta a verificação assinada e apresenta o resultado da API. |
+| `/redefinir-senha` | `redefinir-senha.vue` | Solicitação do link e troca de senha após validar o hash. |
+| `/admin/inicial` | `admin/inicial.vue` | Dashboard responsivo e demonstrativo. A rota ainda permite acesso direto sem autenticação. |
 
 ## Componentes e interações
 
@@ -27,14 +29,28 @@ O Meu Lugar reúne uma home pública, uma listagem por finalidade, tipo e cidade
 - `MapaImoveis.vue` usa MapLibre com fonte GeoJSON demonstrativa e clusters. O clique usa a expansão assíncrona do cluster, e o efeito de hover fica no conteúdo interno das etiquetas de preço. O MapLibre controla a posição do elemento externo.
 - `app/components/public/imovel/` concentra os detalhes. **Compartilhar** oferece cópia, WhatsApp e Facebook. **Explorar fotos** abre uma grade em diálogo nativo, com imagens locais ilustrativas de reserva quando as externas falham. O favorito tem estado local. Fale com o anunciante e Pergunte ao anunciante continuam demonstrativos. As tags de bairros levam à listagem com `?bairros=<slug>`.
 - A home e a lista reutilizam `capasImoveisDemonstrativos.ts`. Os Destaques e a listagem repetem a capa nos slides dos carrosséis Glide. Os quatro imóveis similares usam capas distintas. Os arquivos locais ficam em `public/home/`.
-- `app/layouts/default.vue` fornece navegação e rodapé públicos. As telas de conta usam `layout: false`. Existe um layout administrativo, e as rotas públicas acima são o escopo deste inventário.
+- O layout padrão fornece navegação e rodapé públicos. As telas de conta usam `layout: false`. O layout administrativo reúne topo, lateral e conteúdo. Consulte o [padrão do painel](./gui-anunciantes.md).
 
-## Cadastro e verificação de e-mail
+## Estrutura do painel
+
+O [layout admin](../app/layouts/admin.vue) organiza o topo, a navegação e o conteúdo das páginas. Use `definePageMeta({ layout: "admin" })` nas páginas administrativas. O Nuxt autoimporta os componentes de `app/components/admin/` com o prefixo `Admin`. O menu mobile do portal e o administrativo são componentes distintos.
+
+O Nuxt registra `main.css` e depois `admin/main.admin.css`. Cada arquivo importa sua base de variáveis. O layout carrega a fonte Inter e aplica a família apenas na área administrativa. Consulte o [guia da GUI](./gui-anunciantes.md) para os componentes e os limites de cada resolução.
+
+## Conta e sessão
 
 - Use `useApiRequest()` para as chamadas Laravel no frontend. Passe caminhos relativos à API, como `/register` e `/login`. O composable usa `config.public.apiBase` para montar o destino final e `config.public.backendUrl` para obter o cookie em `/sanctum/csrf-cookie`. As chamadas passam pelo cliente do Sanctum.
-- O cadastro envia `name`, `email`, `telefone`, `senha` e `senha_confirmation`. Após a resposta, encaminha para `/ativar-conta?hash=...` usando o valor retornado pelo Laravel. A página consulta `GET /api/email/verify/:hash` para obter o endereço e o estado do aviso. Acesso sem hash mantém as instruções genéricas.
+- O cadastro envia `nome`, `email`, `telefone`, `senha` e `senha_confirmation`. Após a resposta, encaminha para `/ativar-conta?hash=...` usando o valor retornado pelo Laravel. A página consulta `GET /api/email/verify/:hash` para obter o endereço e o estado do aviso. Acesso sem hash mantém as instruções genéricas.
 - O e-mail aponta para `/email-verificado?id=...&hash=...&signature=...`, com `expires` quando o Laravel emitir assinatura temporária. O listener atual usa `signedRoute`. O Nuxt repassa os parâmetros a `GET /api/email/verify/:id/:hash`, e o Laravel devolve JSON. Apenas `success` confirmado pela API mostra **Entrar na minha conta**. O acesso direto sem os dados do link exibe orientação para conferir o e-mail.
-- A configuração atual do Sanctum usa `client.initialRequest: false`, por isso abrir a home não dispara `/api/user`. A restauração de identidade, a experiência pós-login e a recuperação de senha ainda precisam de definição no frontend.
+- O login envia `POST /api/login` com email e senha. A página salva `resposta.data` no Pinia e navega para a home. Os formulários usam Zod e SweetAlert2. O telefone recebe máscara com Maska. Login e recuperação compartilham [acesso-conta.css](../app/assets/css/acesso-conta.css).
+- [app.vue](../app/app.vue) chama `restaurarSessao()` no primeiro onMounted, inclusive após F5. Mesmo com `client.initialRequest: false`, a [store](../app/stores/auth.ts) consulta explicitamente `GET /api/user`. Essa resposta traz o usuário diretamente. O Pinia guarda a identidade em memória. Durante a consulta, o menu aguarda o fim de `consultandoSessao`. Um 401 limpa o usuário. Falhas de rede geram aviso no console e podem deixar o menu em estado de visitante.
+- **Sair** envia `POST /api/logout`. A store bloqueia envios repetidos e limpa o usuário em caso de sucesso ou 401. Após a saída, o portal fecha a gaveta mobile e volta à home. Outros erros preservam o usuário e exibem um alerta.
+- A recuperação usa três chamadas POST. `/api/link-redefinir-senha` recebe o e-mail. Ao abrir `/redefinir-senha?hash=...`, a página consulta `/api/redefinir-senha/validar-link` antes de renderizar. Somente `valido: true` abre o formulário de senha. Links inválidos ou expirados geram aviso e permitem pedir outro. `/api/redefinir-senha` recebe hash, senha e senha_confirmation. Após confirmar o sucesso, o usuário volta a `/entrar`.
+
+## Navegação da conta
+
+- NavBar coordena MenuDesktop, MenuNavegacao e MenuMobile. Favoritos leva visitantes ao login. O coração autenticado ainda está desabilitado.
+- MenuPerfil reúne as opções e a saída. No desktop, o mouse abre o painel, o clique o fixa e Escape ou saída de foco o fecham. Até 900 px, a gaveta mobile mostra o perfil expandido antes da navegação e bloqueia a rolagem da página.
 
 ## Preparação para deploy
 

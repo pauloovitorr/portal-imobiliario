@@ -1,0 +1,30 @@
+:root {
+  /* Tipografia */
+  --admin-font-family: "Inter", var(--font-primary);
+  --admin-title-spacing: -0.035em;
+
+  /* Superfícies, linhas e elevação */
+  --admin-bg: #fcfcfc;
+  --admin-bg-icon: #f7f7f7;
+  --admin-bg-hover: #f5f5f5;
+  --admin-border-color: #eee;
+  --admin-border: 1px solid var(--admin-border-color);
+  --admin-shadow: 0 3px 14px rgb(0 0 0 / 4.1%);
+
+  /* Controles */
+  --admin-control-size: 40px;
+
+  /* Movimento */
+  --admin-hover-lift: -2px;
+  --admin-entry-transition: 220ms ease-out;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --admin-control-size: 44px;
+    --admin-nav-height: 68px;
+    --admin-nav-bottom: calc(var(--padding-md) + env(safe-area-inset-bottom, 0px));
+    --admin-glass: rgb(255 255 255 / 88%);
+    --admin-blur: blur(24px);
+  }
+}

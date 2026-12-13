@@ -2,6 +2,10 @@
 
 Esta pasta reúne o contexto de produto, interface e implementação do frontend do portal imobiliário **Meu Lugar**. Use estes documentos como orientação inicial ao receber uma tarefa de interface; confirme sempre o comportamento e os detalhes atuais diretamente no código antes de alterar qualquer componente.
 
+## Fase 1 concluída — base visual do painel
+
+Em 13 de dezembro de 2026, a primeira fase da [GUI dos anunciantes](./gui-anunciantes.md) foi concluída. A referência para novas telas é `/admin/inicial`, com layout responsivo, navegação desktop e mobile e componentes visuais compartilhados. O dashboard usa dados demonstrativos. Consulte as [pendências](./paginas-e-destinos-pendentes.md) antes de iniciar integrações.
+
 ## Como usar este contexto em uma tarefa
 
 Informe o caminho desta pasta e descreva a mudança desejada, por exemplo:
@@ -27,12 +31,12 @@ Quando uma tarefa exigir encontrar ou pesquisar outros portais imobiliários, co
 - Mantenha cada estilo junto do componente que renderiza os elementos. Estilos compartilhados ficam no componente compartilhado; estilos específicos de página ficam na página. Evite `:deep`, seletores globais e regras que atravessam componentes.
 - Reutilize componentes existentes quando houver uma responsabilidade realmente compartilhada. Não crie componentes, props, abstrações ou arquivos auxiliares apenas para organizar poucas regras locais.
 - Para tarefas visuais, priorize HTML semântico e CSS. Prefira animações e estados em CSS aos componentes de transição do Vue. Use JavaScript quando a interação exigir controle de estado ou do navegador.
-- Reutilize tokens do design system. Para propriedades sem token apropriado, use valores diretos simples, sem criar variáveis globais desnecessárias.
+- Priorize CSS legível. Use diretamente a escala do portal e media queries simples para ajustes por dispositivo. Reserve as variáveis administrativas para padrões exclusivos e compartilhados do painel. Para propriedades sem token apropriado, use valores diretos simples, sem criar variáveis globais desnecessárias.
 - Evite alterações em arquivos fora do escopo e não remova mudanças preexistentes de outras tarefas.
 
 ## Papel, missão e limites
 
-Projete para pessoas que buscam imóveis para comprar, alugar ou conhecer lançamentos. Para tarefas de interface, concentre o trabalho em apresentação. Quando o pedido incluir uma integração no frontend, confirme o contrato existente antes de alterar chamadas ou navegação. Mudanças no backend exigem autorização específica.
+O portal atende quem procura imóveis e a GUI atende quem anuncia. Trabalhe exclusivamente no frontend. Consulte o backend apenas para leitura quando precisar confirmar contratos. Nunca altere arquivos do backend.
 
 Não trate o projeto como uma tela isolada: preserve a identidade visual e a consistência entre a home, a listagem, os detalhes do imóvel e os demais componentes relacionados.
 

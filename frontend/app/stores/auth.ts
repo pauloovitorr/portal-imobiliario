@@ -13,6 +13,7 @@ export interface User {
 export const useAuthStore = defineStore('auth', () => {
   const { apiRequest } = useApiRequest()
   const consultandoSessao = ref(true)
+  const saindo = ref(false)
   // STATE (o dado que fica salvo na memória compartilhada)
   const user = ref<User | null>(null)
 
@@ -51,7 +52,25 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function logout() {
+    if (saindo.value) return
+
+    saindo.value = true
+    try {
+      await apiRequest('/logout', { method: 'POST' })
+    } catch (erro) {
+      // Se a sessão já expirou, também posso limpar o usuário local.
+      if ((erro as FetchError).statusCode !== 401) throw erro
+    } finally {
+      saindo.value = false
+    }
+
+    clearUser()
+  }
+
   return {
+    saindo,
+    logout,
     user,
     consultandoSessao,
     restaurarSessao,

@@ -110,3 +110,26 @@ Verifique se um padrão global atende ao componente antes de criar regras locais
 - Na listagem, mantenha os campos em superfícies brancas. Opções de finalidade e características compartilham bordas, cantos e estado selecionado em vinho. No mapa, aplique efeitos ao conteúdo interno da etiqueta para preservar a posição gerenciada pelo MapLibre.
 - Na galeria do imóvel, use superfícies translúcidas com `--bg-glass-card` e `--border-glass-card`, imagens arredondadas e um controle de fechar visível. Para animações pontuais, prefira CSS e respeite `prefers-reduced-motion`.
 - Nas telas de conta, use o logotipo do Meu Lugar, títulos com Lora, ações em vinho, foco visível e espaçamentos da escala existente.
+
+## Perfil e área dos anunciantes
+
+- No desktop, o perfil público mostra avatar vinho com iniciais e primeiro nome. No mobile, a faixa vinho reúne avatar claro, nome completo e e-mail. As opções usam ícones Lucide e divisórias neutras.
+
+## Complemento administrativo
+
+A fonte de verdade dos valores comuns continua sendo [base.css](../app/assets/css/base.css). Para decidir onde colocar uma regra, use estes critérios.
+
+| Necessidade | Onde definir |
+| --- | --- |
+| Cor da marca, espaçamento, raio, peso ou tamanho de texto existente | Consumir a variável do portal diretamente, como `gap: var(--padding-md)`. |
+| Valor exclusivo que se repete no painel | Declarar em [base-admin.css](../app/assets/css/admin/base-admin.css), em `:root`, com prefixo `--admin-`. |
+| Conjunto de estilos reutilizado entre telas | Criar uma classe com prefixo `admin-` em [main.admin.css](../app/assets/css/admin/main.admin.css). O Nuxt carrega essa folha globalmente. |
+| Grade do layout, geometria de um gráfico ou interação de um componente | Manter no estilo local do arquivo que renderiza o elemento. |
+
+### Padrão aprovado na fase 1
+
+- Tipografia Inter com fallback para a fonte do portal. Títulos e indicadores usam espaçamento de letras de -0,035em. Valores e horários usam algarismos tabulares.
+- Fundo externo `#fcfcfc`, superfície branca e borda de 1px em `#eee`. A classe `.admin-superficie` acrescenta sombra suave ao painel e a controles elevados. A classe `.admin-cartao` usa borda e raio grande, sem sombra interna.
+- O preenchimento dos cartões usa a escala do portal. São 24px em telas grandes, 16px até 1024px de largura ou 760px de altura e 12px até 768px de largura. A regra mobile tem prioridade.
+- O vinho indica seleção e ações principais. A navegação móvel usa vidro translúcido. Respeite a preferência de movimento reduzido e mantenha o foco de teclado visível.
+- Prefira espaçamentos explícitos por breakpoint. Use medidas relativas à janela quando a função depender dela, como a altura dinâmica do layout. Veja os [comportamentos da GUI](./gui-anunciantes.md).

@@ -1,85 +1,158 @@
 <script setup lang="ts">
 import {
-  Bell, BellRing, ChevronDown, Heart, History, House, HousePlus,
-  LogOut, UserRound,
-} from '@lucide/vue'
+  Bell,
+  BellRing,
+  ChevronDown,
+  Heart,
+  History,
+  House,
+  HousePlus,
+  LogOut,
+  UserRound,
+} from "@lucide/vue";
 
-const authStore = useAuthStore()
-const perfil = ref<HTMLElement | null>(null)
-const botaoPerfil = ref<HTMLButtonElement | null>(null)
-const perfilAberto = ref(false)
+defineProps<{ mobile?: boolean }>();
 
-const nomes = computed(() => authStore.user?.name.trim().split(/\s+/) ?? [])
-const primeiroNome = computed(() => nomes.value[0] || 'Perfil')
-const iniciais = computed(() => {
-  const primeiro = primeiroNome.value.charAt(0)
-  const ultimo = nomes.value.length > 1 ? nomes.value.at(-1)?.charAt(0) : ''
-  return (primeiro + (ultimo ?? '')).toUpperCase()
-})
+const authStore = useAuthStore();
+const { $swal } = useNuxtApp();
+// Uso um identificador por instância porque os dois menus podem estar no DOM.
+const idPainel = useId();
+const botaoPerfil = ref<HTMLButtonElement | null>(null);
+const mouseSobrePerfil = ref(false);
+const fixado = ref(false);
+const perfilAberto = computed(() => mouseSobrePerfil.value || fixado.value);
 
-const gruposPerfil = [
-  { titulo: '', itens: [
-    { texto: 'Meu Lugar', icone: House },
-    { texto: 'Meus dados', icone: UserRound },
-  ] },
-  { titulo: 'Buscando imóveis', itens: [
-    { texto: 'Favoritos', icone: Heart },
-    { texto: 'Alertas de anúncios', icone: BellRing },
-    { texto: 'Histórico de busca', icone: History },
-  ] },
-  { titulo: 'Anunciando imóveis', itens: [
-    { texto: 'Anuncie seu imóvel', icone: HousePlus },
-    { texto: 'Notificações', icone: Bell },
-    { texto: 'Sair', icone: LogOut },
-  ] },
-]
-
-function fecharAoSair(evento: Event) {
-  if (!perfil.value?.contains(evento.target as Node)) perfilAberto.value = false
+function fecharPerfil() {
+  fixado.value = false;
+  mouseSobrePerfil.value = false;
 }
 
-function fecharComEscape() {
-  if (!perfilAberto.value) return
-  perfilAberto.value = false
-  botaoPerfil.value?.focus()
+function alternarPerfil() {
+  if (fixado.value) return fecharPerfil();
+
+  // Garanto o foco no botão para detectar quando a pessoa clicar fora.
+  botaoPerfil.value?.focus();
+  fixado.value = true;
 }
 
-// Escuto cliques e mudanças de foco fora do perfil só enquanto o painel está aberto.
-watch(perfilAberto, (aberto, _anterior, limpar) => {
-  if (!aberto) return
-  document.addEventListener('pointerdown', fecharAoSair)
-  document.addEventListener('focusin', fecharAoSair)
-  limpar(() => {
-    document.removeEventListener('pointerdown', fecharAoSair)
-    document.removeEventListener('focusin', fecharAoSair)
-  })
-})
+function aoSairDoPerfil(evento: FocusEvent) {
+  // Mantenho o painel aberto ao navegar entre o botão e as opções com Tab.
+  const perfil = evento.currentTarget as HTMLElement;
+  if (!perfil.contains(evento.relatedTarget as Node | null)) fecharPerfil();
+}
+
+const identidade = computed(() => {
+  const nome = authStore.user?.name.trim() || "Perfil";
+  const [primeiroNome, ...sobrenomes] = nome.split(/\s+/);
+  const iniciais = nome[0] + (sobrenomes.at(-1)?.[0] ?? "");
+
+  return { primeiroNome, iniciais: iniciais.toUpperCase() };
+});
+
+async function sair() {
+  if (authStore.saindo) return;
+
+  try {
+    await authStore.logout();
+  } catch {
+    await $swal.fire({
+      icon: "error",
+      title: "Não foi possível sair",
+      text: "Tente novamente em alguns instantes.",
+    });
+    return;
+  }
+
+  await navigateTo("/");
+}
+
+type OpcaoPerfil = {
+  texto: string;
+  icone: typeof House;
+  acao?: () => Promise<void>;
+};
+
+const gruposPerfil: { titulo: string; itens: OpcaoPerfil[] }[] = [
+  {
+    titulo: "",
+    itens: [
+      { texto: "Meu Lugar", icone: House },
+      { texto: "Meus dados", icone: UserRound },
+    ],
+  },
+  {
+    titulo: "Buscando imóveis",
+    itens: [
+      { texto: "Favoritos", icone: Heart },
+      { texto: "Alertas de anúncios", icone: BellRing },
+      { texto: "Histórico de busca", icone: History },
+    ],
+  },
+  {
+    titulo: "Anunciando imóveis",
+    itens: [
+      { texto: "Anuncie seu imóvel", icone: HousePlus },
+      { texto: "Notificações", icone: Bell },
+      { texto: "Sair", icone: LogOut, acao: sair },
+    ],
+  },
+];
 </script>
 
 <template>
-  <div ref="perfil" class="perfil" @keydown.esc="fecharComEscape">
+  <div
+    class="perfil"
+    @mouseenter="mouseSobrePerfil = true"
+    @mouseleave="mouseSobrePerfil = false"
+    @focusout="aoSairDoPerfil"
+    @keydown.esc="fecharPerfil(); botaoPerfil?.focus()"
+  >
+    <div v-if="mobile" class="identidade-perfil">
+      <span class="avatar-perfil" aria-hidden="true">{{ identidade.iniciais }}</span>
+      <div>
+        <strong>{{ authStore.user?.name }}</strong>
+        <span class="email-perfil">{{ authStore.user?.email }}</span>
+      </div>
+    </div>
     <button
+      v-else
       ref="botaoPerfil"
       type="button"
       class="botao-perfil"
       :aria-expanded="perfilAberto"
-      aria-controls="painel-perfil"
+      :aria-controls="idPainel"
       :title="authStore.user?.name"
-      @click="perfilAberto = !perfilAberto"
+      @click="alternarPerfil"
     >
-      <span class="avatar-perfil" aria-hidden="true">{{ iniciais }}</span>
-      <span class="nome-perfil">{{ primeiroNome }}</span>
+      <span class="avatar-perfil" aria-hidden="true">{{ identidade.iniciais }}</span>
+      <span class="nome-perfil">{{ identidade.primeiroNome }}</span>
       <ChevronDown class="icon-arrow" aria-hidden="true" />
     </button>
 
-    <div v-show="perfilAberto" id="painel-perfil" class="painel-perfil"
-      tabindex="0" role="region" aria-label="Opções do perfil">
-      <div v-for="grupo in gruposPerfil" :key="grupo.titulo" class="grupo-perfil">
+    <div
+      v-show="mobile || perfilAberto"
+      :id="idPainel"
+      class="painel-perfil"
+      :tabindex="mobile ? undefined : 0"
+      role="region"
+      aria-label="Opções do perfil"
+    >
+      <div
+        v-for="grupo in gruposPerfil"
+        :key="grupo.titulo"
+        class="grupo-perfil"
+      >
         <p v-if="grupo.titulo" class="titulo-grupo">{{ grupo.titulo }}</p>
-        <button v-for="item in grupo.itens" :key="item.texto"
-          class="opcao-perfil" type="button" disabled>
+        <button
+          v-for="item in grupo.itens"
+          :key="item.texto"
+          class="opcao-perfil"
+          type="button"
+          :disabled="!item.acao || authStore.saindo"
+          @click="item.acao?.()"
+        >
           <component :is="item.icone" :size="18" aria-hidden="true" />
-          {{ item.texto }}
+          {{ item.acao === sair && authStore.saindo ? "Saindo…" : item.texto }}
         </button>
       </div>
     </div>
@@ -151,6 +224,15 @@ watch(perfilAberto, (aberto, _anterior, limpar) => {
   white-space: nowrap;
 }
 
+/* Mantenho o hover no espaço entre o botão e o painel. */
+.perfil:has(.botao-perfil[aria-expanded="true"])::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto auto;
+  width: 300px;
+  height: var(--padding-sm);
+}
+
 .painel-perfil {
   position: absolute;
   top: calc(100% + var(--padding-sm));
@@ -186,7 +268,13 @@ watch(perfilAberto, (aberto, _anterior, limpar) => {
   border: 0;
   border-radius: var(--radius-md);
   color: var(--text-muted);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.opcao-perfil:enabled {
+  cursor: pointer;
 }
 
 .opcao-perfil:hover {
@@ -201,6 +289,52 @@ watch(perfilAberto, (aberto, _anterior, limpar) => {
 @media (min-width: 901px) and (max-width: 1100px) {
   .nome-perfil {
     max-width: 7ch;
+  }
+}
+@media (max-width: 900px) {
+  .identidade-perfil {
+    display: flex;
+    align-items: center;
+    gap: var(--padding-sm);
+    padding: var(--padding-xl) 56px var(--padding-xl) var(--padding-lg);
+    background: var(--color-accent-600);
+    color: var(--color-neutral-0);
+    overflow-wrap: anywhere;
+    line-height: var(--leading-tight);
+  }
+
+  .identidade-perfil .avatar-perfil {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    background: var(--bg-surface);
+    color: var(--color-accent-600);
+  }
+
+  .email-perfil {
+    display: block;
+    margin-top: var(--padding-3xs);
+    font-size: var(--text-sm);
+  }
+
+  .painel-perfil {
+    position: static;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    border-bottom: 6px solid var(--color-neutral-100);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .grupo-perfil + .grupo-perfil {
+    border-top: 6px solid var(--color-neutral-100);
+  }
+
+  .opcao-perfil {
+    min-height: 48px;
+    text-align: left;
   }
 }
 </style>

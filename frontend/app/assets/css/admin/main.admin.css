@@ -1,0 +1,26 @@
+@import './base-admin.css';
+
+.admin-superficie {
+  background: var(--bg-surface);
+  border: var(--admin-border);
+  box-shadow: var(--admin-shadow);
+}
+
+.admin-cartao {
+  padding: var(--padding-xl);
+  background: var(--bg-surface);
+  border: var(--admin-border);
+  border-radius: var(--radius-lg);
+}
+
+@media (max-width: 1024px), (max-height: 760px) {
+  .admin-cartao {
+    padding: var(--padding-md);
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-cartao {
+    padding: var(--padding-sm);
+  }
+}
