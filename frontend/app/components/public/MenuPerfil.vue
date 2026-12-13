@@ -5,13 +5,13 @@ import {
   ChevronDown,
   Heart,
   History,
-  House,
   HousePlus,
   LogOut,
   UserRound,
 } from "@lucide/vue";
 
 defineProps<{ mobile?: boolean }>();
+const emit = defineEmits<{ navegar: [] }>();
 
 const authStore = useAuthStore();
 const { $swal } = useNuxtApp();
@@ -68,7 +68,8 @@ async function sair() {
 
 type OpcaoPerfil = {
   texto: string;
-  icone: typeof House;
+  destino?: string;
+  icone: typeof UserRound;
   acao?: () => Promise<void>;
 };
 
@@ -76,23 +77,22 @@ const gruposPerfil: { titulo: string; itens: OpcaoPerfil[] }[] = [
   {
     titulo: "",
     itens: [
-      { texto: "Meu Lugar", icone: House },
-      { texto: "Meus dados", icone: UserRound },
+      { texto: "Meus dados", icone: UserRound, destino: "/infos-usuario/meus-dados" },
     ],
   },
   {
     titulo: "Buscando imóveis",
     itens: [
-      { texto: "Favoritos", icone: Heart },
-      { texto: "Alertas de anúncios", icone: BellRing },
-      { texto: "Histórico de busca", icone: History },
+      { texto: "Favoritos", icone: Heart, destino: "/infos-usuario/favoritos" },
+      { texto: "Alertas de anúncios", icone: BellRing, destino: "/infos-usuario/alertas-de-anuncios" },
+      { texto: "Histórico de busca", icone: History, destino: "/infos-usuario/historico-de-busca" },
+      { texto: "Notificações", icone: Bell, destino: "/infos-usuario/notificacoes" },
     ],
   },
   {
     titulo: "Anunciando imóveis",
     itens: [
       { texto: "Anuncie seu imóvel", icone: HousePlus },
-      { texto: "Notificações", icone: Bell },
       { texto: "Sair", icone: LogOut, acao: sair },
     ],
   },
@@ -143,9 +143,13 @@ const gruposPerfil: { titulo: string; itens: OpcaoPerfil[] }[] = [
         class="grupo-perfil"
       >
         <p v-if="grupo.titulo" class="titulo-grupo">{{ grupo.titulo }}</p>
+        <template v-for="item in grupo.itens" :key="item.texto">
+        <NuxtLink v-if="item.destino" :to="item.destino" class="opcao-perfil" @click="fecharPerfil(); emit('navegar')">
+          <component :is="item.icone" :size="18" aria-hidden="true" />
+          {{ item.texto }}
+        </NuxtLink>
         <button
-          v-for="item in grupo.itens"
-          :key="item.texto"
+          v-else
           class="opcao-perfil"
           type="button"
           :disabled="!item.acao || authStore.saindo"
@@ -154,6 +158,7 @@ const gruposPerfil: { titulo: string; itens: OpcaoPerfil[] }[] = [
           <component :is="item.icone" :size="18" aria-hidden="true" />
           {{ item.acao === sair && authStore.saindo ? "Saindo…" : item.texto }}
         </button>
+        </template>
       </div>
     </div>
   </div>
@@ -264,6 +269,7 @@ const gruposPerfil: { titulo: string; itens: OpcaoPerfil[] }[] = [
 
 .opcao-perfil {
   width: 100%;
+  text-decoration: none;
   padding: var(--padding-sm);
   border: 0;
   border-radius: var(--radius-md);

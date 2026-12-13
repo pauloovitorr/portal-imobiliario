@@ -66,7 +66,7 @@ watch(() => props.isMenuOpen, (aberto, _anterior, limpar) => {
           </div>
 
           <div class="gaveta-conteudo">
-            <PublicMenuPerfil v-if="authStore.isAuthenticated" mobile />
+            <PublicMenuPerfil v-if="authStore.isAuthenticated" mobile @navegar="handleClose" />
             <nav class="nav-mobile-menu">
 
               <div class="nav-mobile-item">
