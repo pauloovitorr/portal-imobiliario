@@ -15,11 +15,12 @@ O Meu Lugar reúne home, listagem, detalhes de imóveis e telas de conta. Busca 
 | `/` | `index.vue` | Hero e busca, capitais, destaques, categorias, empreendimentos e lançamentos. O bloco final reúne Buscas populares, Notícias e Estatísticas, nessa ordem. |
 | `/:finalidade/:tipo/:cidade` | `[finalidade]/[tipo]/[cidade].vue` | Lista e mapa de imóveis demonstrativos. O título e as sugestões de cidade acompanham a rota. |
 | `/imovel/:slug` | `imovel/[slug].vue` | Detalhes demonstrativos, galeria, compartilhamento, anunciante, imóveis similares e buscas relacionadas. |
-| `/entrar` | `entrar.vue` | Login via Sanctum, atualização do Pinia e retorno à home. |
+| `/entrar` | `entrar.vue` | Login via Sanctum, atualização do Pinia e retorno à home ou à adesão de anunciante quando solicitado pelo middleware. |
 | `/criar-conta` | `criar-conta.vue` | Cadastro com confirmação de senha e envio para `POST /api/register`. |
 | `/ativar-conta` | `ativar-conta.vue` | Aviso de envio do e-mail e instruções de ativação. |
 | `/email-verificado` | `email-verificado.vue` | Consulta a verificação assinada e apresenta o resultado da API. |
 | `/redefinir-senha` | `redefinir-senha.vue` | Solicitação do link e troca de senha após validar o hash. |
+| `/infos-usuario/anunciar-imovel` | `infos-usuario/anunciar-imovel.vue` | Formulário demonstrativo de adesão do anunciante, dentro do layout da área do cliente. |
 | `/admin/inicial` | `admin/inicial.vue` | Dashboard responsivo e demonstrativo. A rota ainda permite acesso direto sem autenticação. |
 
 ## Componentes e interações
@@ -45,8 +46,9 @@ As páginas em `app/pages/infos-usuario/` usam o layout `paginas-portal-logado`.
 | `historico-de-busca` | Estado vazio de buscas recentes. |
 | `notificacoes` | Estado vazio de novidades. |
 | `preferencias-de-busca` | Estado vazio das preferências de localização, tipo e finalidade. |
+| `anunciar-imovel` | Formulário demonstrativo de duas etapas para selecionar o perfil e informar os dados de identificação. |
 
-O menu lateral e o perfil público seguem a sequência Meus dados, Favoritos, Alertas de anúncios, Histórico de busca, Notificações, Preferências de busca, Anuncie seu imóvel e Sair. O perfil do topo e o da gaveta mobile compartilham `MenuPerfil.vue`. Antes de alterar uma opção, confira também `app/components/conta/Menu.vue`.
+O menu lateral e o perfil público seguem a sequência Meus dados, Favoritos, Alertas de anúncios, Histórico de busca, Notificações, Preferências de busca, Anuncie seu imóvel e Sair. A adesão demonstrativa fica em `/infos-usuario/anunciar-imovel`; a antiga rota `/anunciar-imovel` foi removida. O perfil do topo e o da gaveta mobile compartilham `MenuPerfil.vue`. Antes de alterar uma opção, confira também `app/components/conta/Menu.vue`.
 
 ### Área do anunciante
 

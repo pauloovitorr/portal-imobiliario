@@ -68,7 +68,7 @@ async function enviarLogin() {
 
     await $swal.close();
 
-    await navigateTo(rota.query.continuar === 'anunciar-imovel' ? '/anunciar-imovel' : '/');
+    await navigateTo(rota.query.continuar === 'anunciar-imovel' ? '/infos-usuario/anunciar-imovel' : '/');
 
   } catch (error) {
     const falha = error as FetchError<{ message?: string }>;

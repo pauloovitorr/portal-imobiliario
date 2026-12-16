@@ -3,6 +3,10 @@ import { ArrowLeft, ArrowRight, BriefcaseBusiness, Building2, House } from '@luc
 import type { PerfilAnunciante } from '~/stores/auth'
 
 useSeoMeta({ title: 'Anuncie seu imóvel', robots: 'noindex, nofollow' })
+definePageMeta({
+  layout: "paginas-portal-logado",
+  title: "Anuncie seu imóvel",
+});
 const conta = useAuthStore()
 const demonstracao = import.meta.dev
 const perfis = [
@@ -61,15 +65,7 @@ async function concluir() {
 </script>
 
 <template>
-  <section class="adesao" aria-labelledby="titulo-adesao">
-    <div class="apresentacao">
-      <img src="/home/destaques/patio-tropical.webp" alt="" class="foto-imovel" />
-      <div class="legenda">
-        <span>Área do anunciante</span>
-        <h1 id="titulo-adesao">Anuncie seu imóvel</h1>
-      </div>
-    </div>
-
+  <section class="adesao" aria-labelledby="titulo-etapa">
     <div class="conteudo">
       <p class="etapa">Etapa {{ etapa }} de 2 <span aria-hidden="true">/</span> {{ etapa === 1 ? 'Perfil' : 'Identificação' }}</p>
       <h2 id="titulo-etapa" ref="titulo" tabindex="-1">{{ etapa === 1 ? 'Como você quer anunciar?' : 'Dados de identificação' }}</h2>
@@ -118,26 +114,18 @@ async function concluir() {
 
 <style scoped>
 .adesao {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  max-width: 1060px;
-  margin: var(--padding-3xl) auto;
+  max-width: 860px;
+  margin: 0 auto;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--bg-surface);
 }
-.apresentacao { position: relative; isolation: isolate; display: flex; align-items: end; min-height: 540px; background: var(--color-accent-800); color: white; }
-.foto-imovel { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.apresentacao::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(35, 13, 20, .94), transparent 85%); }
-.legenda { padding: var(--padding-2xl); }
-.legenda span, .etapa { font-size: var(--text-sm); font-weight: var(--font-semibold); }
-h1, h2 { font-family: var(--font-secondary); font-weight: var(--font-medium); line-height: var(--leading-tight); }
-h1 { margin-top: var(--padding-xs); font-size: var(--text-4xl); }
-.conteudo { min-width: 0; align-self: center; padding: var(--padding-3xl); }
+.etapa { font-size: var(--text-sm); font-weight: var(--font-semibold); }
+.conteudo { min-width: 0; padding: var(--padding-2xl); }
 .etapa, .icone, .perfil-escolhido { color: var(--color-accent-500); }
 .etapa span { margin-inline: var(--padding-xs); color: var(--color-neutral-400); }
-h2 { margin: var(--padding-xs) 0 var(--padding-xl); font-size: var(--text-3xl); }
+h2 { margin: var(--padding-xs) 0 var(--padding-xl); font: var(--font-medium) var(--text-2xl)/var(--leading-tight) var(--font-secondary); }
 .opcoes { display: grid; gap: var(--padding-sm); min-width: 0; border: 0; }
 .opcao { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--padding-md); padding: var(--padding-md); border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; }
 .opcao:hover, .opcao:has(:checked) { border-color: var(--color-accent-500); background: var(--bg-app); }
@@ -159,15 +147,8 @@ h2 { margin: var(--padding-xs) 0 var(--padding-xl); font-size: var(--text-3xl); 
 button { min-height: 44px; border: 0; font-family: inherit; cursor: pointer; }
 button:disabled { background: var(--color-neutral-200); color: var(--color-neutral-600); cursor: default; }
 .voltar { margin-right: auto; padding-inline: var(--padding-xs); background: transparent; color: var(--text-main); font-size: var(--text-base); }
-@media (max-width: 1100px) {
-  .adesao { margin-inline: var(--padding-xl); }
-  .conteudo { padding: var(--padding-2xl); }
-}
 @media (max-width: 768px) {
-  .adesao { grid-template-columns: minmax(0, 1fr); margin: var(--padding-md); }
-  .apresentacao { min-height: 145px; }
-  .legenda, .conteudo { padding: var(--padding-lg); }
-  h1, h2 { font-size: var(--text-2xl); }
+  .conteudo { padding: var(--padding-lg); }
   .opcao { gap: var(--padding-sm); padding: var(--padding-sm); }
 }
 @media (max-width: 420px) {

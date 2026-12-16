@@ -60,7 +60,7 @@ const grupos = [
       </div>
       <div class="grupo">
         <p>Anunciando imóveis</p>
-        <NuxtLink to="/anunciar-imovel" class="opcao" @click="aberto = false">
+        <NuxtLink to="/infos-usuario/anunciar-imovel" class="opcao" @click="aberto = false">
           <span class="icone-opcao"><HousePlus :size="18" :stroke-width="1.75" aria-hidden="true" /></span>
           Anuncie seu imóvel
         </NuxtLink>
