@@ -29,9 +29,26 @@ O Meu Lugar reúne home, listagem, detalhes de imóveis e telas de conta. Busca 
 - `MapaImoveis.vue` usa MapLibre com fonte GeoJSON demonstrativa e clusters. O clique usa a expansão assíncrona do cluster, e o efeito de hover fica no conteúdo interno das etiquetas de preço. O MapLibre controla a posição do elemento externo.
 - `app/components/public/imovel/` concentra os detalhes. **Compartilhar** oferece cópia, WhatsApp e Facebook. **Explorar fotos** abre uma grade em diálogo nativo, com imagens locais ilustrativas de reserva quando as externas falham. O favorito tem estado local. Fale com o anunciante e Pergunte ao anunciante continuam demonstrativos. As tags de bairros levam à listagem com `?bairros=<slug>`.
 - A home e a lista reutilizam `capasImoveisDemonstrativos.ts`. Os Destaques e a listagem repetem a capa nos slides dos carrosséis Glide. Os quatro imóveis similares usam capas distintas. Os arquivos locais ficam em `public/home/`.
-- O layout padrão fornece navegação e rodapé públicos. As telas de conta usam `layout: false`. O layout administrativo reúne topo, lateral e conteúdo. Consulte o [padrão do painel](./gui-anunciantes.md).
+- O layout padrão fornece navegação e rodapé públicos. As telas de cadastro e autenticação usam `layout: false`. O layout administrativo reúne topo, lateral e conteúdo. Consulte o [padrão do painel](./gui-anunciantes.md).
 
-## Estrutura do painel
+## Layouts da conta e do painel
+
+### Área do cliente
+
+As páginas em `app/pages/infos-usuario/` usam o layout `paginas-portal-logado`. O topo público e o menu de conta permanecem montados ao navegar. O título acompanha a rota e o conteúdo é renderizado no slot. No desktop, a lateral mede 250 px; entre 769 e 900 px, mede 212 px. Até 768 px, a navegação passa para o botão **Menu da conta** acima do conteúdo. Escape recolhe o menu e devolve o foco ao botão.
+
+| Rota sob `/infos-usuario/` | O que a pessoa encontra |
+| --- | --- |
+| `meus-dados` | Nome e telefone editáveis localmente com sessão disponível, telefone com Maska, e-mail desabilitado e salvamento pendente. |
+| `favoritos` | Criar pasta, Ordenar por e estado vazio. |
+| `alertas-de-anuncios` | Criar alerta e estado vazio. |
+| `historico-de-busca` | Estado vazio de buscas recentes. |
+| `notificacoes` | Estado vazio de novidades. |
+| `preferencias-de-busca` | Estado vazio das preferências de localização, tipo e finalidade. |
+
+O menu lateral e o perfil público seguem a sequência Meus dados, Favoritos, Alertas de anúncios, Histórico de busca, Notificações, Preferências de busca, Anuncie seu imóvel e Sair. O perfil do topo e o da gaveta mobile compartilham `MenuPerfil.vue`. Antes de alterar uma opção, confira também `app/components/conta/Menu.vue`.
+
+### Área do anunciante
 
 O [layout admin](../app/layouts/admin.vue) organiza o topo, a navegação e o conteúdo das páginas. Use `definePageMeta({ layout: "admin" })` nas páginas administrativas. O Nuxt autoimporta os componentes de `app/components/admin/` com o prefixo `Admin`. O menu mobile do portal e o administrativo são componentes distintos.
 

@@ -113,6 +113,13 @@ Verifique se um padrão global atende ao componente antes de criar regras locais
 
 ## Perfil e área dos anunciantes
 
+- Na área do cliente, Criar pasta e Criar alerta compartilham fundo branco, contorno, ícone e texto em vinho. Ordenar por usa a mesma forma arredondada, com contorno e texto cinza. O componente de ações da conta define esse padrão para as duas páginas.
+
+- Em `app/components/conta/Acoes.vue`, os botões têm altura mínima de 44 px, rótulo visível e ícone decorativo oculto de leitores de tela. O estado indisponível usa o atributo HTML `disabled`. Valide as duas páginas em conjunto, inclusive a quebra de linha em 320 px. Para controles ativos, confira também Tab, foco visível e acionamento por teclado.
+- Na conta, mantenha Anek Latin no corpo e Lora no título principal. O botão de perfil do topo tem formato de cápsula. A inspiração Apple aparece nas superfícies discretas, no alinhamento e na hierarquia; a tipografia Inter e a barra inferior flutuante pertencem ao administrativo.
+
+- Na lateral da conta do cliente, a opção atual usa ícone branco em círculo vinho e rótulo seminegrito, seguindo a seleção do painel. O menu de perfil acompanha a ordem da lateral, com Preferências de busca logo após Notificações.
+
 - No desktop, o perfil público mostra avatar vinho com iniciais e primeiro nome. No mobile, a faixa vinho reúne avatar claro, nome completo e e-mail. As opções usam ícones Lucide e divisórias neutras.
 
 ## Complemento administrativo

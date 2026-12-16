@@ -4,6 +4,7 @@ import type { FetchError } from "ofetch";
 
 
 const authStore = useAuthStore();
+const rota = useRoute();
 
 definePageMeta({ layout: false });
 
@@ -65,10 +66,9 @@ async function enviarLogin() {
 
     authStore.setUser(dadosUser.data);
 
-    // Redireciono para a página inicial do portal.
     await $swal.close();
 
-    navigateTo('/');
+    await navigateTo(rota.query.continuar === 'anunciar-imovel' ? '/anunciar-imovel' : '/');
 
   } catch (error) {
     const falha = error as FetchError<{ message?: string }>;

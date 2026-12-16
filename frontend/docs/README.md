@@ -2,7 +2,19 @@
 
 Esta pasta reúne o contexto de produto, interface e implementação do frontend do portal imobiliário **Meu Lugar**. Use estes documentos como orientação inicial ao receber uma tarefa de interface; confirme sempre o comportamento e os detalhes atuais diretamente no código antes de alterar qualquer componente.
 
-## Fase 1 concluída — base visual do painel
+## Contexto para o próximo agente
+
+Revisão de 16 de dezembro de 2026.
+
+Leia os capítulos nesta ordem: README, Projeto e estrutura do frontend, Design system, GUI dos anunciantes e Páginas, destinos e pendências. Os caminhos de código citados partem de `frontend/`. Depois da leitura, confira o componente real, seus consumidores e as alterações manuais existentes.
+
+O Meu Lugar tem um cadastro comum. Quem procura imóvel usa a área do cliente em `/infos-usuario/`. Quem pretende anunciar poderá passar por uma adesão para acessar o painel em `/admin/`. O fluxo de adesão e as permissões ainda precisam ser definidos.
+
+**Como interpretar um print.** Identifique a tarefa da pessoa, a ordem das opções e a relação entre navegação, conteúdo e ações. Para decidir fonte, cor, raio, espaçamento e estados, consulte primeiro a implementação equivalente do Meu Lugar. Por exemplo, a imagem de Favoritos orientou a posição de criar e ordenar; o componente da conta determina a aparência dessas ações em todas as páginas que o usam.
+
+Trabalhe em português brasileiro, exclusivamente no frontend. Consulte o backend em leitura quando precisar confirmar contratos. Preserve as alterações do autor, peça autorização para commits e mantenha pedidos de análise ou opinião em modo de leitura. Ao concluir uma mudança de padrão, confira cada tela que o reutiliza e atualize o capítulo correspondente.
+
+### Base visual do painel
 
 Em 13 de dezembro de 2026, a primeira fase da [GUI dos anunciantes](./gui-anunciantes.md) foi concluída. A referência para novas telas é `/admin/inicial`, com layout responsivo, navegação desktop e mobile e componentes visuais compartilhados. O dashboard usa dados demonstrativos. Consulte as [pendências](./paginas-e-destinos-pendentes.md) antes de iniciar integrações.
 

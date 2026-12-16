@@ -7,6 +7,7 @@ import {
   History,
   HousePlus,
   LogOut,
+  SlidersHorizontal,
   UserRound,
 } from "@lucide/vue";
 
@@ -87,12 +88,13 @@ const gruposPerfil: { titulo: string; itens: OpcaoPerfil[] }[] = [
       { texto: "Alertas de anúncios", icone: BellRing, destino: "/infos-usuario/alertas-de-anuncios" },
       { texto: "Histórico de busca", icone: History, destino: "/infos-usuario/historico-de-busca" },
       { texto: "Notificações", icone: Bell, destino: "/infos-usuario/notificacoes" },
+      { texto: "Preferências de busca", icone: SlidersHorizontal, destino: "/infos-usuario/preferencias-de-busca" },
     ],
   },
   {
     titulo: "Anunciando imóveis",
     itens: [
-      { texto: "Anuncie seu imóvel", icone: HousePlus },
+      { texto: "Anuncie seu imóvel", icone: HousePlus, destino: "/anunciar-imovel" },
       { texto: "Sair", icone: LogOut, acao: sair },
     ],
   },
@@ -191,7 +193,7 @@ const gruposPerfil: { titulo: string; itens: OpcaoPerfil[] }[] = [
 .botao-perfil {
   padding: var(--padding-2xs) var(--padding-sm);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   cursor: pointer;
   transition: border-color var(--transition-fast);
 }

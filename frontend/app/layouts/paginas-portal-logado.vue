@@ -23,7 +23,7 @@ const rota = useRoute();
   height: 100dvh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  background: var(--admin-bg);
+  background: var(--bg-surface);
 }
 .estrutura-conta {
   display: grid;
