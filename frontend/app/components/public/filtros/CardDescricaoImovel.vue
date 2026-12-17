@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { BedDouble, CarFront, Heart, MapPin, Ruler, ShowerHead } from '@lucide/vue'
+import { abrirContato } from '~/utils/contatoImovel'
+
+const mostrarContato = inject(abrirContato)
 </script>
 
 <template>
@@ -50,12 +53,11 @@ import { BedDouble, CarFront, Heart, MapPin, Ruler, ShowerHead } from '@lucide/v
                     <span class="label-venda">Venda</span>
                     <span class="valor-imovel">R$ 18.000.000</span>
                 </div>
-                <NuxtLink
-                    to="/imovel/apartamento-a-venda-jardim-america-sao-paulo-50504"
+                <button type="button" aria-haspopup="dialog" @click="mostrarContato?.('Casa à venda · Residencial Parque dos Girassóis · Presidente Prudente/SP')"
                     class="btn-contato"
                 >
                     Falar com o anunciante
-                </NuxtLink>
+                </button>
             </div>
         </div>
     </div>
@@ -209,6 +211,9 @@ import { BedDouble, CarFront, Heart, MapPin, Ruler, ShowerHead } from '@lucide/v
 }
 
 .btn-contato {
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
     position: relative;
     z-index: 2;
     display: inline-flex;

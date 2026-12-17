@@ -22,3 +22,6 @@ logs
 .env
 .env.*
 !.env.example
+
+# Prints de referência anexados pelo Codex
+.codex-attachments/

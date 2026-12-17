@@ -44,6 +44,7 @@ export default defineNuxtConfig({
   // Exposição de variáveis de ambiente para consumo via useRuntimeConfig()
   runtimeConfig: {
     public: {
+      whatsappAnuncianteDemo: '',
       backendUrl: process.env.NUXT_PUBLIC_BACKEND_URL || 'http://localhost:8000',
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000/api',
     }

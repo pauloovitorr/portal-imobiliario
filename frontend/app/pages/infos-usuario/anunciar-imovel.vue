@@ -51,8 +51,7 @@ async function mudarEtapa(destino: 1 | 2) {
 async function concluir() {
   if (!demonstracao || !perfil.value) return
   tentouEnviar.value = true
-  const primeiroErro = erros.value[0]
-  if (primeiroErro) {
+  if (erros.value.length) {
     await nextTick()
     formulario.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
     return
@@ -68,6 +67,7 @@ async function concluir() {
   <section class="adesao" aria-labelledby="titulo-etapa">
     <div class="conteudo">
       <p class="etapa">Etapa {{ etapa }} de 2 <span aria-hidden="true">/</span> {{ etapa === 1 ? 'Perfil' : 'Identificação' }}</p>
+      <progress class="progresso" :value="etapa" :max="2" aria-label="Progresso do cadastro" />
       <h2 id="titulo-etapa" ref="titulo" tabindex="-1">{{ etapa === 1 ? 'Como você quer anunciar?' : 'Dados de identificação' }}</h2>
 
       <form v-if="etapa === 1" @submit.prevent="mudarEtapa(2)">
@@ -112,47 +112,4 @@ async function concluir() {
   </section>
 </template>
 
-<style scoped>
-.adesao {
-  max-width: 860px;
-  margin: 0 auto;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--bg-surface);
-}
-.etapa { font-size: var(--text-sm); font-weight: var(--font-semibold); }
-.conteudo { min-width: 0; padding: var(--padding-2xl); }
-.etapa, .icone, .perfil-escolhido { color: var(--color-accent-500); }
-.etapa span { margin-inline: var(--padding-xs); color: var(--color-neutral-400); }
-h2 { margin: var(--padding-xs) 0 var(--padding-xl); font: var(--font-medium) var(--text-2xl)/var(--leading-tight) var(--font-secondary); }
-.opcoes { display: grid; gap: var(--padding-sm); min-width: 0; border: 0; }
-.opcao { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--padding-md); padding: var(--padding-md); border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; }
-.opcao:hover, .opcao:has(:checked) { border-color: var(--color-accent-500); background: var(--bg-app); }
-.opcao:has(:focus-visible), button:focus-visible, .campo :is(input, select):focus-visible { outline: 2px solid var(--color-accent-500); outline-offset: 2px; }
-.opcao input { grid-area: 1 / 3; width: 18px; height: 18px; accent-color: var(--color-accent-500); }
-.opcao strong, .opcao small { display: block; }
-.opcao small, .aviso { color: var(--color-neutral-600); font-size: var(--text-sm); }
-.perfil-escolhido, .acoes, button { display: flex; align-items: center; gap: var(--padding-xs); }
-.perfil-escolhido { margin-bottom: var(--padding-lg); }
-.campos { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--padding-md); }
-.campo { grid-column: 1 / -1; display: grid; align-content: start; gap: var(--padding-3xs); }
-.campo.curto { grid-column: auto; }
-.campo label { font-weight: var(--font-semibold); }
-.campo input, .campo select { min-width: 0; width: 100%; padding: var(--padding-sm); color: var(--text-main); background: var(--bg-surface); border: 1px solid var(--color-neutral-300); border-radius: var(--radius-sm); font: inherit; }
-.campo [aria-invalid="true"] { border-color: var(--color-accent-500); }
-.erro { color: var(--color-accent-600); }
-.aviso { margin-top: var(--padding-lg); }
-.acoes { justify-content: end; flex-wrap: wrap; margin-top: var(--padding-xl); }
-button { min-height: 44px; border: 0; font-family: inherit; cursor: pointer; }
-button:disabled { background: var(--color-neutral-200); color: var(--color-neutral-600); cursor: default; }
-.voltar { margin-right: auto; padding-inline: var(--padding-xs); background: transparent; color: var(--text-main); font-size: var(--text-base); }
-@media (max-width: 768px) {
-  .conteudo { padding: var(--padding-lg); }
-  .opcao { gap: var(--padding-sm); padding: var(--padding-sm); }
-}
-@media (max-width: 420px) {
-  .acoes .btn-primary { width: 100%; }
-  .campos { grid-template-columns: minmax(0, 1fr); }
-}
-</style>
+<style scoped src="~/assets/css/formulario-etapas-conta.css"></style>

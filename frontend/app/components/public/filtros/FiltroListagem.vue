@@ -201,21 +201,8 @@ defineExpose({ abrirModal })
                                 <h3>Características</h3>
                             </div>
                             <div class="campos-grid">
-                                <fieldset v-for="grupo in gruposQuantidade" :key="grupo.campo" class="grupo-opcoes">
-                                    <legend>{{ grupo.rotulo }}</legend>
-                                    <div class="opcoes-quantidade">
-                                        <label class="opcao-filtro">
-                                            <input v-model="quantidades[grupo.campo]" type="radio" :name="grupo.campo"
-                                                value="qualquer">
-                                            <span>Qualquer</span>
-                                        </label>
-                                        <label v-for="numero in 5" :key="numero" class="opcao-filtro">
-                                            <input v-model="quantidades[grupo.campo]" type="radio" :name="grupo.campo"
-                                                :value="String(numero)">
-                                            <span>{{ numero }}+</span>
-                                        </label>
-                                    </div>
-                                </fieldset>
+                                <PublicFiltrosQuantidade v-for="grupo in gruposQuantidade" :key="grupo.campo"
+                                    v-model="quantidades[grupo.campo]" :nome="grupo.campo" :rotulo="grupo.rotulo" />
                                 <div class="campos-duplos">
                                     <label class="campo-filtro">
                                         <span>Área mínima</span>
@@ -261,6 +248,7 @@ defineExpose({ abrirModal })
     </aside>
 </template>
 
+<style scoped src="~/assets/css/opcoes-filtro.css"></style>
 <style scoped>
 .filtro-listagem {
     width: 100%;
@@ -440,18 +428,6 @@ defineExpose({ abrirModal })
     gap: var(--padding-sm);
 }
 
-.grupo-opcoes {
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
-
-.grupo-opcoes legend {
-    margin-bottom: var(--padding-2xs);
-    padding: 0;
-}
-
 .opcoes-finalidade {
     display: inline-grid;
     max-width: 100%;
@@ -459,66 +435,8 @@ defineExpose({ abrirModal })
     gap: var(--padding-2xs);
 }
 
-.opcoes-quantidade {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--padding-2xs);
-}
-
-.opcao-filtro {
-    position: relative;
-    display: grid;
-    min-width: 0;
-    cursor: pointer;
-}
-
-.opcao-filtro input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: inherit;
-}
-
-.opcao-filtro span {
-    display: grid;
-    min-height: 40px;
-    place-items: center;
-    padding: var(--padding-2xs) var(--padding-xs);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-surface);
-    color: var(--text-main);
-    font-size: var(--text-sm);
-    line-height: var(--leading-tight);
-    text-align: center;
-    overflow-wrap: anywhere;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast);
-}
-
 .opcoes-finalidade .opcao-filtro span {
     padding-inline: var(--padding-md);
-}
-
-.opcoes-quantidade .opcao-filtro:not(:first-child) span {
-    min-width: 40px;
-}
-
-.opcao-filtro:hover span {
-    border-color: var(--color-accent-400);
-}
-
-.opcao-filtro input:checked + span {
-    border-color: var(--color-accent-500);
-    background: var(--color-accent-500);
-    color: var(--color-neutral-0);
-}
-
-.opcao-filtro input:focus-visible + span {
-    outline: 2px solid var(--color-accent-500);
-    outline-offset: 2px;
 }
 
 .campos-duplos {
@@ -534,8 +452,7 @@ defineExpose({ abrirModal })
     gap: var(--padding-3xs);
 }
 
-.campo-filtro span,
-.grupo-opcoes legend {
+.campo-filtro span {
     color: var(--color-neutral-600);
     font-size: var(--text-xs);
     font-weight: var(--font-semibold);

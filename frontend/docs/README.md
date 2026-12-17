@@ -10,6 +10,8 @@ Leia os capítulos nesta ordem: README, Projeto e estrutura do frontend, Design 
 
 O Meu Lugar tem um cadastro comum. Quem procura imóvel usa a área do cliente em `/infos-usuario/`. Quem pretende anunciar poderá passar por uma adesão para acessar o painel em `/admin/`. O fluxo de adesão e as permissões ainda precisam ser definidos.
 
+Na área do cliente, use Anuncie seu imóvel como referência para formulários em etapas. Preferências de busca segue o mesmo painel, cartões, alinhamento, barra de progresso e navegação. Quando faltar uma referência interna, priorize os portais do diretório indicado abaixo e adapte a solução ao contexto da tela.
+
 **Como interpretar um print.** Identifique a tarefa da pessoa, a ordem das opções e a relação entre navegação, conteúdo e ações. Para decidir fonte, cor, raio, espaçamento e estados, consulte primeiro a implementação equivalente do Meu Lugar. Por exemplo, a imagem de Favoritos orientou a posição de criar e ordenar; o componente da conta determina a aparência dessas ações em todas as páginas que o usam.
 
 Trabalhe em português brasileiro, exclusivamente no frontend. Consulte o backend em leitura quando precisar confirmar contratos. Preserve as alterações do autor, peça autorização para commits e mantenha pedidos de análise ou opinião em modo de leitura. Ao concluir uma mudança de padrão, confira cada tela que o reutiliza e atualize o capítulo correspondente.

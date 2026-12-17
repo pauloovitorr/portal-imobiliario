@@ -20,7 +20,7 @@ const idImovel = slugParts[slugParts.length - 1];
                     <PublicImovelInfosImovel />
                 </section>
                 <section class="section-form">
-                    <PublicImovelFormContato/>
+                    <PublicImovelFormContato class="contato-lateral" imovel="Apartamento para aluguel · Vila Nair · São Paulo/SP" />
                 </section>
             </section>
 
@@ -38,6 +38,9 @@ const idImovel = slugParts[slugParts.length - 1];
 
 
 <style scoped>
+@media (min-width: 901px) {
+    .contato-lateral { position: sticky; top: 20px; }
+}
 .section-detalhes-imovel {
     min-height: calc(100vh - 80px);
     background-color: var(--color-neutral-0);

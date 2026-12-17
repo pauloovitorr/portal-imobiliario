@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { BedDouble, CarFront, Heart, MapPin, Ruler, ShowerHead } from '@lucide/vue'
+import { abrirContato } from '~/utils/contatoImovel'
+
+const mostrarContato = inject(abrirContato)
 
 withDefaults(defineProps<{
     compacto?: boolean;
@@ -72,12 +75,11 @@ withDefaults(defineProps<{
                     <span class="label-venda">Venda</span>
                     <span class="valor-imovel">{{ preco }}</span>
                 </div>
-                <a
-                    href="/moema-passaros/apartamento-4-dormitorios-4-suites-6-vagas-463-metros-cf364022"
+                <button type="button" aria-haspopup="dialog" @click="mostrarContato?.([tipoImovel, bairro, localizacao].join(' · '))"
                     class="btn-contato"
                 >
                     <span>{{ compacto ? 'Contato' : 'Falar com o anunciante' }}</span>
-                </a>
+                </button>
             </div>
         </div>
     </div>
@@ -235,6 +237,9 @@ withDefaults(defineProps<{
 }
 
 .btn-contato {
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
     position: relative;
     z-index: 2;
     display: inline-flex;

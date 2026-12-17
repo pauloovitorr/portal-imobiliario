@@ -1,19 +1,28 @@
 <script setup lang="ts">
-import { Mail } from '@lucide/vue'
+import { Mail, MessageCircle } from '@lucide/vue'
+
+const props = defineProps<{ imovel: string }>()
+const id = useId()
+const mensagem = ref('Olá! Tenho interesse neste imóvel: ' + props.imovel + '. Ele ainda está disponível?')
+const tentouEnviar = ref(false)
+const numero = String(useRuntimeConfig().public.whatsappAnuncianteDemo).replace(/\D/g, '')
+const whatsapp = computed(() => /^\d{10,15}$/.test(numero)
+    ? 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensagem.value)
+    : '')
 </script>
 
-
 <template>
-    <section class="card-contato" aria-labelledby="titulo-contato">
-        <h2 id="titulo-contato" class="titulo-contato">Fale com o anunciante</h2>
-
-        <p class="anunciante">Imobiliária demonstrativa <span>· São Paulo, SP</span></p>
-
-        <form class="form-contato" @submit.prevent>
-            <div class="campo">
-                <label for="contato-nome">Nome</label>
+    <section class="card-contato" :aria-labelledby="id + '-titulo'">
+        <header class="perfil-anunciante">
+            <p>Anunciado por <strong>Ipê Imóveis</strong></p>
+            <small>São Paulo, SP · 24 imóveis no portal</small>
+        </header>
+        <form class="form-contato" @submit.prevent="tentouEnviar = true">
+            <div class="cabecalho"><h2 :id="id + '-titulo'">Fale com o anunciante</h2><p>{{ imovel }}</p></div>
+            <div class="campo campo-curto">
+                <label :for="id + '-nome'">Nome</label>
                 <input
-                    id="contato-nome"
+                    :id="id + '-nome'"
                     name="nome"
                     type="text"
                     autocomplete="name"
@@ -22,10 +31,10 @@ import { Mail } from '@lucide/vue'
                 >
             </div>
 
-            <div class="campo">
-                <label for="contato-email">E-mail</label>
+            <div class="campo campo-curto">
+                <label :for="id + '-email'">E-mail</label>
                 <input
-                    id="contato-email"
+                    :id="id + '-email'"
                     name="email"
                     type="email"
                     autocomplete="email"
@@ -35,11 +44,12 @@ import { Mail } from '@lucide/vue'
             </div>
 
             <div class="campo">
-                <label for="contato-telefone">Telefone</label>
+                <label :for="id + '-telefone'">Telefone</label>
                 <input
-                    id="contato-telefone"
+                    :id="id + '-telefone'"
                     name="telefone"
                     type="tel"
+                    v-maska="{ mask: ['(##) ####-####', '(##) #####-####'] }"
                     autocomplete="tel"
                     placeholder="(00) 00000-0000"
                     required
@@ -47,71 +57,38 @@ import { Mail } from '@lucide/vue'
             </div>
 
             <div class="campo">
-                <label for="contato-mensagem">Mensagem</label>
+                <label :for="id + '-mensagem'">Mensagem</label>
                 <textarea
-                    id="contato-mensagem"
+                    :id="id + '-mensagem'"
                     name="mensagem"
+                    v-model="mensagem"
                     rows="2"
                     maxlength="500"
                     required
-                >Olá! O imóvel ainda está disponível?</textarea>
+                ></textarea>
             </div>
 
-            <button class="botao-enviar" type="submit">
-                <span>Enviar mensagem</span>
-                <Mail aria-hidden="true" />
-            </button>
-
-            <p class="aviso-privacidade">
-                Seus dados de contato são necessários para o anunciante responder à solicitação.
-            </p>
+            <button class="botao-enviar" type="submit"><Mail :size="18" aria-hidden="true" />Enviar mensagem</button>
+            <p v-if="tentouEnviar" role="status" class="aviso-privacidade">Este formulário é demonstrativo. Nenhuma mensagem foi enviada.</p>
+            <a v-if="whatsapp" class="canal-whatsapp" :href="whatsapp" target="_blank" rel="noopener noreferrer">
+                <MessageCircle :size="18" aria-hidden="true" /> Conversar pelo WhatsApp
+            </a>
+            <button v-else class="canal-whatsapp" type="button" disabled><MessageCircle :size="18" aria-hidden="true" /> WhatsApp indisponível</button>
         </form>
     </section>
 </template>
 
-
 <style scoped>
-.card-contato {
-    box-sizing: border-box;
-    width: 100%;
-    padding: var(--padding-lg);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-sm);
-}
-
-@media (min-width: 901px) {
-    .card-contato {
-        position: sticky;
-        top: 20px;
-    }
-}
-
-.titulo-contato {
-    margin: 0 0 var(--padding-3xs);
-    color: var(--text-main);
-    font-size: var(--text-xl);
-    font-weight: var(--font-semibold);
-    line-height: var(--leading-tight);
-}
-
-.form-contato {
-    display: flex;
-    flex-direction: column;
-    gap: var(--padding-sm);
-}
-
-.anunciante {
-    margin: 0 0 var(--padding-md);
-    color: var(--color-neutral-700);
-    font-size: var(--text-sm);
-}
-
-.anunciante span {
-    color: var(--text-muted);
-}
-
+.card-contato { width: 100%; overflow: hidden; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-surface); box-shadow: var(--shadow-sm); }
+.perfil-anunciante { margin-inline: var(--padding-lg); padding: var(--padding-md) 0; padding-inline-end: var(--espaco-fechar-contato, 0px); border-bottom: 1px solid var(--border-color); }
+.perfil-anunciante p { color: var(--text-muted); font-size: var(--text-sm); }
+.perfil-anunciante strong { font: var(--font-medium) var(--text-lg)/var(--leading-tight) var(--font-secondary); color: var(--color-neutral-900); }
+.perfil-anunciante small { color: var(--text-muted); font-size: var(--text-sm); }
+.cabecalho p { font-size: var(--text-sm); color: var(--text-muted); }
+.cabecalho h2 { margin-bottom: var(--padding-3xs); font: var(--font-medium) var(--text-xl)/var(--leading-tight) var(--font-secondary); }
+.form-contato { display: grid; gap: var(--padding-sm); padding: var(--padding-lg); }
+.canal-whatsapp { display: flex; align-items: center; justify-content: center; gap: var(--padding-xs); min-height: 44px; border-radius: var(--radius-md); border: 1px solid var(--border-color); color: var(--color-accent-600); background: var(--bg-surface); text-decoration: none; font: inherit; }
+.canal-whatsapp:disabled { color: var(--text-muted); }
 .campo {
     display: flex;
     min-width: 0;
@@ -207,20 +184,9 @@ import { Mail } from '@lucide/vue'
     line-height: var(--leading-normal);
 }
 
-.aviso-privacidade a {
-    color: var(--color-neutral-700);
-    font-weight: var(--font-medium);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
-.aviso-privacidade a:hover {
-    color: var(--color-accent-600);
-}
-
-@media (max-width: 640px) {
-    .card-contato {
-        padding: var(--padding-md);
-    }
+@container contato (min-width: 460px) {
+    .form-contato { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .form-contato > * { grid-column: 1 / -1; }
+    .form-contato > .campo-curto { grid-column: auto; }
 }
 </style>
