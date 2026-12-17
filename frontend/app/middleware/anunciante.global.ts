@@ -1,13 +1,16 @@
 export default defineNuxtRouteMiddleware(async (to) => {
-  const adesao = to.path === '/infos-usuario/anunciar-imovel'
-  const painel = /^\/admin(?:\/|$)/i.test(to.path)
-  if (!adesao && !painel) return
+  if (!/^\/infos-usuario(?:\/|$)/i.test(to.path)) return
 
   const conta = useAuthStore()
   await conta.restaurarSessao()
+
   if (!conta.isAuthenticated) {
-    return navigateTo({ path: '/entrar', query: { continuar: 'anunciar-imovel' } }, { replace: true })
+    return navigateTo(
+      {
+        path: '/entrar',
+        query: { redirect: to.fullPath }
+      },
+      { replace: true }
+    )
   }
-  if (painel && !conta.podeAcessarPainel) return navigateTo('/infos-usuario/anunciar-imovel', { replace: true })
-  if (adesao && conta.podeAcessarPainel) return navigateTo('/admin/inicial', { replace: true })
 })

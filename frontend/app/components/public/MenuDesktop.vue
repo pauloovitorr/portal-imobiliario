@@ -28,24 +28,19 @@ const handleClick = (): void => {
     <PublicMenuNavegacao />
 
     <div v-if="!authStore.consultandoSessao" class="actions-desktop">
+      <NuxtLink :to="authStore.isAuthenticated ? '/infos-usuario/favoritos' : '/entrar?continuar=favoritos'"
+        class="btn-icon" :aria-label="authStore.isAuthenticated ? 'Favoritos' : 'Entrar para ver favoritos'">
+        <Heart class="icon" aria-hidden="true" />
+        <span class="badge"></span>
+      </NuxtLink>
       <template v-if="!authStore.isAuthenticated">
-        <NuxtLink to="/entrar" class="btn-icon" aria-label="Entrar para ver favoritos">
-          <Heart class="icon" />
-          <span class="badge"></span>
-        </NuxtLink>
         <div class="nav-item">
           <NuxtLink to="/entrar" class="nav-link">Entrar</NuxtLink>
         </div>
         <NuxtLink to="/criar-conta" class="btn-primary">Criar conta</NuxtLink>
       </template>
 
-      <template v-else>
-        <button type="button" class="btn-icon" aria-label="Favoritos" disabled>
-          <Heart class="icon" />
-          <span class="badge"></span>
-        </button>
-        <PublicMenuPerfil />
-      </template>
+      <PublicMenuPerfil v-else />
     </div>
 
     <button class="hamburger-btn" @click="handleClick" aria-label="Abrir menu">

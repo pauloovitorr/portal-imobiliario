@@ -107,7 +107,7 @@ watch(() => props.isMenuOpen, (aberto, _anterior, limpar) => {
                 :to="authStore.isAuthenticated ? '/infos-usuario/anunciar-imovel' : '/entrar?continuar=anunciar-imovel'"
                 class="nav-mobile-link" @click="handleClose">Anunciar imóvel</NuxtLink>
               <NuxtLink v-if="!authStore.consultandoSessao && !authStore.isAuthenticated"
-                to="/entrar" class="nav-mobile-link fav-link" @click="handleClose">
+                to="/entrar?continuar=favoritos" class="nav-mobile-link fav-link" @click="handleClose">
                 <span>Favoritos</span>
                 <Heart class="icon-sm" />
               </NuxtLink>
