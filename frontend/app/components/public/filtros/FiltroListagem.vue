@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { tiposImovel, cidades, opcoesBairro } from '~/utils/opcoesBusca'
+
 import { Armchair, CarFront, PawPrint, Search, SlidersHorizontal, Waves, X } from '@lucide/vue'
 
 const modalAberto = ref(false)
@@ -7,7 +9,7 @@ const tipoAcomodacao = ref('qualquer')
 const tipoImovel = ref('apartamento')
 const cidade = ref('presidente-prudente')
 const route = useRoute()
-const bairro = ref('todos')
+const bairros = ref<string[]>([])
 const quantidades = reactive({
     quartos: 'qualquer',
     banheiros: 'qualquer',
@@ -19,12 +21,7 @@ const areaMinima = ref('')
 const areaMaxima = ref('')
 const comodidadesSelecionadas = ref<string[]>([])
 
-const tiposImovel = [
-    { valor: 'apartamento', rotulo: 'Apartamento' },
-    { valor: 'casa', rotulo: 'Casa' },
-    { valor: 'sala', rotulo: 'Sala comercial' },
-    { valor: 'terreno', rotulo: 'Terreno' },
-]
+
 
 const gruposQuantidade = [
     { campo: 'quartos', rotulo: 'Dormitórios' },
@@ -32,23 +29,27 @@ const gruposQuantidade = [
     { campo: 'vagas', rotulo: 'Vagas' },
 ] as const
 
-const cidades = [
-    { slug: 'presidente-prudente', nome: 'Presidente Prudente' },
-    { slug: 'sao-paulo', nome: 'São Paulo' },
-    { slug: 'santo-andre', nome: 'Santo André' },
-    { slug: 'campinas', nome: 'Campinas' },
-]
+
 
 const cidadeDaRota = computed(() => String(route.params.cidade ?? ''))
 const cidadesDisponiveis = computed(() => {
     const slug = cidadeDaRota.value
-    if (!slug || cidades.some(cidade => cidade.slug === slug)) return cidades
+    if (!slug || cidades.some(cidade => cidade.valor === slug)) return cidades
 
-    return [...cidades, { slug, nome: slug.replaceAll('-', ' ') }]
+    return [...cidades, { valor: slug, rotulo: slug.replaceAll('-', ' ') }]
 })
 
-watch(cidadeDaRota, (slug) => {
+watch(cidade, () => { bairros.value = [] }, { flush: 'sync' })
+
+const bairrosDaRota = computed(() => typeof route.query.bairros === 'string' ? route.query.bairros.split(',').filter(Boolean) : [])
+const bairrosDisponiveis = computed(() => {
+    const extras = cidade.value === cidadeDaRota.value ? bairrosDaRota.value.filter(valor => !opcoesBairro.some(opcao => opcao.valor === valor)) : []
+    return [...opcoesBairro, ...extras.map(valor => ({ valor, rotulo: valor.replaceAll('-', ' ') }))]
+})
+watch([cidadeDaRota, bairrosDaRota, () => route.params.tipo], ([slug, selecionados, tipo]) => {
     if (slug) cidade.value = slug
+    if (typeof tipo === 'string' && tiposImovel.some(opcao => opcao.valor === tipo)) tipoImovel.value = tipo
+    bairros.value = [...new Set(selecionados)]
 }, { immediate: true })
 
 const comodidades = [
@@ -62,7 +63,7 @@ const filtrosAtivos = computed(() => {
     return [
         finalidade.value !== 'comprar',
         tipoAcomodacao.value !== 'qualquer',
-        bairro.value !== 'todos',
+        bairros.value.length,
         quantidades.quartos !== 'qualquer',
         quantidades.banheiros !== 'qualquer',
         quantidades.vagas !== 'qualquer',
@@ -140,14 +141,7 @@ defineExpose({ abrirModal })
                                         </label>
                                     </div>
                                 </fieldset>
-                                <label class="campo-filtro">
-                                    <span>Tipo de imóvel</span>
-                                    <select v-model="tipoImovel">
-                                        <option v-for="tipo in tiposImovel" :key="tipo.valor" :value="tipo.valor">
-                                            {{ tipo.rotulo }}
-                                        </option>
-                                    </select>
-                                </label>
+                                <PublicFiltrosSeletor rotulo="Tipo de imóvel" v-model="tipoImovel" :opcoes="tiposImovel" />
                             </div>
                         </section>
 
@@ -156,24 +150,8 @@ defineExpose({ abrirModal })
                                 <h3>Localização</h3>
                             </div>
                             <div class="campos-grid">
-                                <label class="campo-filtro">
-                                    <span>Cidade</span>
-                                    <select v-model="cidade">
-                                        <option v-for="opcao in cidadesDisponiveis" :key="opcao.slug" :value="opcao.slug">
-                                            {{ opcao.nome }}
-                                        </option>
-                                    </select>
-                                </label>
-                                <label class="campo-filtro">
-                                    <span>Bairro</span>
-                                    <select v-model="bairro">
-                                        <option value="todos">Todos os bairros</option>
-                                        <option value="centro">Centro</option>
-                                        <option value="jardim-bongiovani">Jardim Bongiovani</option>
-                                        <option value="parque-do-povo">Parque do Povo</option>
-                                        <option value="vila-marcondes">Vila Marcondes</option>
-                                    </select>
-                                </label>
+                                <PublicFiltrosSeletor rotulo="Cidade" v-model="cidade" :opcoes="cidadesDisponiveis" />
+                                <PublicFiltrosSeletor rotulo="Bairro" v-model="bairros" :opcoes="bairrosDisponiveis" />
                             </div>
                         </section>
 
@@ -458,8 +436,7 @@ defineExpose({ abrirModal })
     font-weight: var(--font-semibold);
 }
 
-.campo-filtro input,
-.campo-filtro select {
+.campo-filtro input {
     width: 100%;
     height: 42px;
     min-width: 0;
@@ -474,17 +451,11 @@ defineExpose({ abrirModal })
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.campo-filtro select {
-    cursor: pointer;
-}
-
-.campo-filtro input:hover,
-.campo-filtro select:hover {
+.campo-filtro input:hover {
     border-color: var(--color-neutral-400);
 }
 
-.campo-filtro input:focus,
-.campo-filtro select:focus {
+.campo-filtro input:focus {
     border-color: var(--color-accent-400);
     box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
