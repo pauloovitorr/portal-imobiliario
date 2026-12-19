@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, ArrowRight, House, KeyRound, Building2 } from "@lucide/vue";
+import { z } from "zod";
 
 definePageMeta({
   layout: "paginas-portal-logado",
@@ -46,6 +47,11 @@ const preferencias = ref({
   banheiros: "qualquer",
 });
 const etapa = ref(0);
+const erroOrcamento = ref("");
+const campoMaximo = ref<HTMLInputElement>();
+watch(() => [preferencias.value.minimo, preferencias.value.maximo], () => {
+  erroOrcamento.value = "";
+});
 const concluido = ref(false);
 const titulo = ref<HTMLElement>();
 const moeda = new Intl.NumberFormat("pt-BR", {
@@ -79,11 +85,38 @@ function abrir() {
   nextTick(() => titulo.value?.focus());
 }
 async function irPara(indice: number) {
+  erroEscolha.value = "";
   etapa.value = indice;
   await nextTick();
   titulo.value?.focus();
 }
+const regraQuantidade = z.enum(["qualquer", "1", "2", "3", "4", "5"], "Escolha uma quantidade disponível.");
+const valorOpcional = z.union([z.literal(""), z.number().nonnegative()]);
+const regraIntervalo = z.object({ minimo: valorOpcional, maximo: valorOpcional })
+  .refine(({ minimo, maximo }) => minimo === "" || maximo === "" || maximo >= minimo, {
+    message: "Informe um valor máximo igual ou superior ao mínimo.",
+  });
+
+const regrasEtapas = [
+  z.object({ finalidade: z.enum(finalidades.map(opcao => opcao.nome), "Escolha a finalidade.") }),
+  z.object({ condicao: z.enum(["Novo", "Usado", "Sem preferência"], "Escolha a condição do imóvel.") }),
+  z.object({ tipos: z.array(z.enum(tipos, "Escolha um tipo de imóvel disponível.")) }),
+  regraIntervalo,
+  z.object({ quartos: regraQuantidade, banheiros: regraQuantidade }),
+];
+const erroEscolha = ref("");
 function continuar() {
+  const resultado = regrasEtapas[etapa.value]!.safeParse(preferencias.value);
+  if (!resultado.success) {
+    const mensagem = resultado.error.issues[0]!.message;
+    if (etapa.value === 3) {
+      erroOrcamento.value = mensagem;
+      campoMaximo.value?.focus();
+    } else {
+      erroEscolha.value = mensagem;
+    }
+    return;
+  }
   if (etapa.value < etapas.length - 1) return irPara(etapa.value + 1);
   concluido.value = true;
   nextTick(() => titulo.value?.focus());
@@ -128,7 +161,8 @@ function continuar() {
               type="radio"
               name="finalidade"
               :value="opcao.nome"
-              required
+              @change="erroEscolha = ''"
+              aria-required="true"
             />
             <component
               :is="opcao.icone"
@@ -157,7 +191,8 @@ function continuar() {
               type="radio"
               name="condicao"
               :value="valor"
-              required
+              @change="erroEscolha = ''"
+              aria-required="true"
             /><House class="icone" :size="25" aria-hidden="true" /><strong>{{
               valor
             }}</strong></label
@@ -196,10 +231,14 @@ function continuar() {
           <label class="campo curto"
             >Valor máximo (R$)<input
               v-model="preferencias.maximo"
+              ref="campoMaximo"
               type="number"
-              :min="preferencias.minimo || 0"
+              min="0"
+              :aria-invalid="!!erroOrcamento"
+              :aria-describedby="erroOrcamento ? 'erro-orcamento' : undefined"
               step="0.01"
           /></label>
+          <small v-if="erroOrcamento" id="erro-orcamento" class="campo erro" role="status">{{ erroOrcamento }}</small>
         </div>
         <div v-else class="caracteristicas">
           <PublicFiltrosQuantidade
@@ -210,6 +249,7 @@ function continuar() {
             :rotulo="grupo === 'quartos' ? 'Dormitórios' : 'Banheiros'"
           />
         </div>
+        <p v-if="erroEscolha" class="erro" role="alert">{{ erroEscolha }}</p>
         <div class="acoes">
           <button
             v-if="etapa"

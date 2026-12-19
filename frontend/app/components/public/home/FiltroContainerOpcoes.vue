@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { z } from "zod";
 import { tiposImovel, cidades, opcoesBairro } from "~/utils/opcoesBusca";
 
 const props = defineProps<{
@@ -17,7 +18,20 @@ watch(cidade, () => {
   bairros.value = [];
 });
 
+const regrasBusca = z.object({
+  finalidade: z.enum(["comprar", "alugar"], "Escolha a finalidade."),
+  tipo: z.string().min(1, "Selecione um tipo de imóvel."),
+  cidade: z.string().min(1, "Selecione uma cidade."),
+  bairros: z.array(z.string().min(1)),
+});
+
+const erroBusca = ref("");
 function processarBusca() {
+  const resultado = regrasBusca.safeParse({
+    finalidade: props.tipoFinalidade, tipo: tipoImovel.value, cidade: cidade.value, bairros: bairros.value,
+  });
+  erroBusca.value = resultado.success ? "" : resultado.error.issues[0]!.message;
+  if (!resultado.success) return;
   const finalidadeSlug = slugify(props.tipoFinalidade);
   const tipoImovelSlug = slugify(tipoImovel.value);
   const cidadeSlug = slugify(cidade.value);
@@ -35,7 +49,6 @@ function processarBusca() {
 <template>
   <div class="container-opcoes">
     <form action="" method="get" @submit.prevent="processarBusca">
-      <input type="hidden" :value="tipoFinalidade" />
       <div class="form-group tp-imovel">
         <PublicFiltrosSeletor
           rotulo="Tipo de imóvel"
@@ -44,7 +57,7 @@ function processarBusca() {
         />
       </div>
 
-      <div class="form-group bairro">
+      <div class="form-group cidade">
         <PublicFiltrosSeletor
           rotulo="Cidade"
           v-model="cidade"
@@ -52,7 +65,7 @@ function processarBusca() {
         />
       </div>
 
-      <div class="form-group cidade">
+      <div class="form-group bairro">
         <PublicFiltrosSeletor
           rotulo="Bairro"
           v-model="bairros"
@@ -64,6 +77,7 @@ function processarBusca() {
         <button class="btn-apple-primary"><span>Buscar</span></button>
       </div>
     </form>
+    <p v-if="erroBusca" role="alert">{{ erroBusca }}</p>
   </div>
 </template>
 

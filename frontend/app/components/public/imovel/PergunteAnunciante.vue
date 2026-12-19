@@ -1,9 +1,19 @@
 <script setup lang="ts">
+import { z } from 'zod'
 import { Send } from '@lucide/vue'
 import { computed, ref } from 'vue'
 
 const pergunta = ref('')
 const limiteCaracteres = 200
+const regraPergunta = z.string().trim().min(1, 'Escreva ou selecione uma pergunta.').max(limiteCaracteres, 'Use até 200 caracteres.')
+const erro = ref('')
+const campoPergunta = ref<HTMLTextAreaElement>()
+function validarPergunta() {
+    const resultado = regraPergunta.safeParse(pergunta.value)
+    erro.value = resultado.success ? '' : resultado.error.issues[0]!.message
+    if (!resultado.success) campoPergunta.value?.focus()
+}
+watch(pergunta, () => { erro.value = '' })
 const quantidadeCaracteres = computed(() => pergunta.value.length)
 const perguntasRapidas = [
     'Eu posso visitar?',
@@ -26,7 +36,7 @@ const selecionarPergunta = (texto: string): void => {
             </div>
         </div>
 
-        <form class="form-pergunta" @submit.prevent>
+        <form class="form-pergunta" @submit.prevent="validarPergunta">
             <div class="perguntas-rapidas" aria-label="Sugestões de perguntas">
                 <button
                     v-for="sugestao in perguntasRapidas"
@@ -47,6 +57,8 @@ const selecionarPergunta = (texto: string): void => {
                 <div class="entrada-pergunta">
                     <textarea
                         id="pergunta-anunciante"
+                        ref="campoPergunta"
+                        :aria-invalid="!!erro"
                         v-model="pergunta"
                         name="pergunta"
                         rows="2"
@@ -62,6 +74,7 @@ const selecionarPergunta = (texto: string): void => {
                     <span>Enviar</span>
                 </button>
             </div>
+            <p v-if="erro" role="alert">{{ erro }}</p>
         </form>
         <p class="nota-demo">Demonstração visual: sua pergunta não será enviada.</p>
     </section>

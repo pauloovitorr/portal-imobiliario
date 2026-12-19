@@ -38,6 +38,10 @@ Quando uma tarefa exigir encontrar ou pesquisar outros portais imobiliários, co
 
 ## Princípios de implementação
 
+- Priorize a manutenção por quem tem pouca experiência com Vue. Em formulários longos, separe etapas com responsabilidades claras e mantenha os campos, as máscaras e o objeto Zod perto do HTML correspondente. Em Anuncie seu imóvel, a página coordena o fluxo, EscolhaPerfil apresenta os perfis e Identificacao valida os dados do perfil selecionado.
+
+- Nos formulários, siga o cadastro de conta. Declare as regras dos campos juntos em um objeto Zod no próprio componente e valide os dados com `safeParse` antes de avançar ou enviar. Em fluxos por etapas, valide os campos da etapa atual. Use Maska nos campos com formato definido e associe cada erro ao campo ou à etapa correspondente.
+
 - Escolha nomes que deixem clara a função de cada trecho. Organize as regras de validação juntas e mantenha o fluxo de envio fácil de acompanhar.
 - Escreva comentários curtos em primeira pessoa nos pontos que exigem contexto. Por exemplo, “Aguardo a confirmação antes de redirecionar”. Explique a decisão e evite narrar operações evidentes.
 - Priorize simplicidade e mudanças pequenas, focadas no pedido. Leia o arquivo atual antes de editar; preserve código, conteúdo e alterações existentes que não façam parte da tarefa.

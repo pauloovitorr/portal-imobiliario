@@ -1,9 +1,44 @@
 <script setup lang="ts">
+import { z } from 'zod'
 import { Mail, MessageCircle } from '@lucide/vue'
 
 const props = defineProps<{ imovel: string }>()
 const id = useId()
 const mensagem = ref('Olá! Tenho interesse neste imóvel: ' + props.imovel + '. Ele ainda está disponível?')
+const regrasContato = z.object({
+    nome: z
+      .string()
+      .trim()
+      .min(4, "Informe um nome com pelo menos 4 caracteres.")
+      .max(255, "O nome pode ter até 255 caracteres."),
+    email: z
+      .string()
+      .trim()
+      .min(1, "Informe seu e-mail.")
+      .min(5, "O e-mail deve ter pelo menos 5 caracteres.")
+      .max(255, "O e-mail pode ter até 255 caracteres.")
+      .pipe(z.email("Informe um endereço de e-mail válido.")),
+    telefone: z
+      .string()
+      .regex(
+        /^\(\d{2}\) \d{4,5}-\d{4}$/,
+        "Informe um telefone completo com DDD.",
+      ),
+    mensagem: z.string().trim().min(1, "Escreva uma mensagem.").max(500, "Use até 500 caracteres."),
+})
+const erro = ref('')
+function validarContato(evento: SubmitEvent) {
+    const form = evento.currentTarget as HTMLFormElement
+    const resultado = regrasContato.safeParse(Object.fromEntries(new FormData(form)))
+    tentouEnviar.value = resultado.success
+    erro.value = ''
+    if (!resultado.success) {
+        const problema = resultado.error.issues[0]!
+        erro.value = problema.message
+        const campo = form.elements.namedItem(String(problema.path[0])) as HTMLElement | null
+        campo?.focus()
+    }
+}
 const tentouEnviar = ref(false)
 const numero = String(useRuntimeConfig().public.whatsappAnuncianteDemo).replace(/\D/g, '')
 const whatsapp = computed(() => /^\d{10,15}$/.test(numero)
@@ -17,7 +52,7 @@ const whatsapp = computed(() => /^\d{10,15}$/.test(numero)
             <p>Anunciado por <strong>Ipê Imóveis</strong></p>
             <small>São Paulo, SP · 24 imóveis no portal</small>
         </header>
-        <form class="form-contato" @submit.prevent="tentouEnviar = true">
+        <form class="form-contato" novalidate @submit.prevent="validarContato" @input="erro = ''; tentouEnviar = false">
             <div class="cabecalho"><h2 :id="id + '-titulo'">Fale com o anunciante</h2><p>{{ imovel }}</p></div>
             <div class="campo campo-curto">
                 <label :for="id + '-nome'">Nome</label>
@@ -69,6 +104,7 @@ const whatsapp = computed(() => /^\d{10,15}$/.test(numero)
             </div>
 
             <button class="botao-enviar" type="submit"><Mail :size="18" aria-hidden="true" />Enviar mensagem</button>
+            <p v-if="erro" role="alert">{{ erro }}</p>
             <p v-if="tentouEnviar" role="status" class="aviso-privacidade">Este formulário é demonstrativo. Nenhuma mensagem foi enviada.</p>
             <a v-if="whatsapp" class="canal-whatsapp" :href="whatsapp" target="_blank" rel="noopener noreferrer">
                 <MessageCircle :size="18" aria-hidden="true" /> Conversar pelo WhatsApp

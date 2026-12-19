@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { z } from 'zod'
 import { tiposImovel, cidades, opcoesBairro } from '~/utils/opcoesBusca'
 
 import { Armchair, CarFront, PawPrint, Search, SlidersHorizontal, Waves, X } from '@lucide/vue'
@@ -84,7 +85,40 @@ function alternarComodidade(id: string) {
     comodidadesSelecionadas.value.push(id)
 }
 
+const idFormulario = useId()
+const erroFiltro = ref('')
+const regraQuantidade = z.enum(["qualquer", "1", "2", "3", "4", "5"], "Escolha uma quantidade disponível.");
+const valorOpcional = z.union([z.literal(""), z.number().nonnegative()]);
+const regraIntervalo = z.object({ minimo: valorOpcional, maximo: valorOpcional })
+  .refine(({ minimo, maximo }) => minimo === "" || maximo === "" || maximo >= minimo, {
+    message: "Informe um valor máximo igual ou superior ao mínimo.",
+  });
+
+const regrasFiltros = z.object({
+  finalidade: z.enum(["comprar", "alugar"], "Escolha a finalidade."),
+  tipo: z.string().min(1, "Selecione um tipo de imóvel."),
+  cidade: z.string().min(1, "Selecione uma cidade."),
+  bairros: z.array(z.string().min(1)),
+    preco: regraIntervalo,
+    area: regraIntervalo,
+    quantidades: z.object({ quartos: regraQuantidade, banheiros: regraQuantidade, vagas: regraQuantidade }),
+    comodidades: z.array(z.enum(comodidades.map(opcao => opcao.id), 'Escolha uma comodidade disponível.')),
+})
 function aplicarFiltros() {
+    const resultado = regrasFiltros.safeParse({
+        finalidade: finalidade.value, tipo: tipoImovel.value, cidade: cidade.value, bairros: bairros.value,
+        quantidades, comodidades: comodidadesSelecionadas.value,
+        preco: { minimo: precoMinimo.value, maximo: precoMaximo.value },
+        area: { minimo: areaMinima.value, maximo: areaMaxima.value },
+    })
+    erroFiltro.value = ''
+    if (!resultado.success) {
+        const problema = resultado.error.issues[0]!
+        const grupo = problema.path[0]
+        const prefixo = grupo === 'preco' ? 'Faixa de preço: ' : grupo === 'area' ? 'Área: ' : ''
+        erroFiltro.value = prefixo + problema.message
+        return
+    }
     modalAberto.value = false
 }
 
@@ -122,7 +156,7 @@ defineExpose({ abrirModal })
                         </button>
                     </header>
 
-                    <form class="modal-conteudo" @submit.prevent="aplicarFiltros">
+                    <form :id="idFormulario" class="modal-conteudo" @input="erroFiltro = ''" @submit.prevent="aplicarFiltros">
                         <section class="secao-filtro">
                             <div class="secao-titulo">
                                 <h3>Finalidade e tipo</h3>
@@ -215,7 +249,8 @@ defineExpose({ abrirModal })
 
                     <footer class="modal-rodape">
                         <button class="botao-limpar" type="button" @click="modalAberto = false">Fechar</button>
-                        <button class="botao-aplicar" type="button" @click="aplicarFiltros">
+                        <p v-if="erroFiltro" role="alert">{{ erroFiltro }}</p>
+                        <button class="botao-aplicar" type="submit" :form="idFormulario">
                             <Search :size="18" aria-hidden="true" />
                             Mostrar imóveis
                         </button>

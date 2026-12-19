@@ -5,12 +5,13 @@ definePageMeta({ layout: false, key: (route) => route.fullPath });
 useSeoMeta({ title: "Ativar conta" });
 
 const route = useRoute();
+const hash = route.query.hash;
+const carregando = ref(typeof hash === "string" && hash.length > 0);
 const { apiRequest } = useApiRequest();
 const emailCadastro = ref("");
 const statusAviso = ref("");
 
 async function consultarAviso() {
-  const hash = route.query.hash;
   if (hash === undefined) return;
 
   if (typeof hash !== "string" || !hash) {
@@ -48,6 +49,8 @@ async function consultarAviso() {
     else
       statusAviso.value =
         "Não foi possível consultar o aviso de cadastro agora.";
+  } finally {
+    carregando.value = false;
   }
 }
 
@@ -64,7 +67,10 @@ onMounted(consultarAviso);
       <NuxtImg src="/meulugar.png" width="156" alt="" format="webp" />
     </NuxtLink>
 
-    <section class="painel-ativacao" aria-labelledby="titulo-ativacao">
+    <p v-if="carregando" class="painel-ativacao" role="status">
+      Consultando os dados do cadastro…
+    </p>
+    <section v-else class="painel-ativacao" aria-labelledby="titulo-ativacao">
       <div class="icone-ativacao">
         <Mail :size="28" aria-hidden="true" />
       </div>
