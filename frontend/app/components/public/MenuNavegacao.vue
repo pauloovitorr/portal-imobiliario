@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChevronDown } from '@lucide/vue'
-const authStore = useAuthStore()
+const auth = useAuthStore();
 </script>
 
 <template>
@@ -41,8 +41,8 @@ const authStore = useAuthStore()
       <li class="nav-item">
         <a href="#" class="nav-link">Buscar imobiliárias</a>
       </li>
-      <li v-if="!authStore.consultandoSessao" class="nav-item">
-        <NuxtLink :to="authStore.isAuthenticated ? '/infos-usuario/anunciar-imovel' : '/entrar?continuar=anunciar-imovel'"
+      <li v-if="!auth.consultandoSessao" class="nav-item">
+        <NuxtLink :to="auth.isAuthenticated ? '/infos-usuario/anunciar-imovel' : '/entrar?continuar=anunciar-imovel'"
           class="nav-link">Anunciar imóvel</NuxtLink>
       </li>
     </ul>

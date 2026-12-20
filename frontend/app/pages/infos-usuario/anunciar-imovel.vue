@@ -6,6 +6,7 @@ import {
   BriefcaseBusiness,
   Building2,
 } from "@lucide/vue";
+import type { FetchError } from "ofetch";
 import { z } from "zod";
 import type { PerfilAnunciante } from "~/stores/auth";
 
@@ -14,7 +15,12 @@ definePageMeta({
   layout: "paginas-portal-logado",
   title: "Anuncie seu imóvel",
 });
-const conta = useAuthStore();
+const { apiRequest } = useApiRequest();
+const auth = useAuthStore();
+const consultando = ref(true);
+const erroConsulta = ref("");
+const enviando = ref(false);
+const erroEnvio = ref("");
 const etapa = ref<1 | 2>(1);
 const perfil = ref<PerfilAnunciante>();
 const titulo = ref<HTMLHeadingElement>();
@@ -40,7 +46,6 @@ const perfis = [
   },
 ] as const;
 
-const demonstracao = import.meta.dev;
 const ufs =
   "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(
     " ",
@@ -69,14 +74,14 @@ const regras = z.object({
       /^[a-z\d]{2}\.?[a-z\d]{3}\.?[a-z\d]{3}\/?[a-z\d]{4}-?\d{2}$/i,
       "Confira os 14 caracteres do CNPJ.",
     ),
-  razao: z.string().trim().min(1, "Informe a razão social da empresa."),
-  creci: z.string().regex(/\d/, "Informe o número do CRECI."),
-  uf: z.enum(ufs, "Selecione a UF do registro."),
+  razao_social: z.string().trim().min(1, "Informe a razão social da empresa.").max(160, "Use até 160 caracteres."),
+  creci: z.string().trim().min(1, "Informe o número do CRECI.").max(30, "Use até 30 caracteres."),
+  creci_uf: z.enum(ufs, "Selecione a UF do registro."),
 });
 const regrasPorPerfil = {
   proprietario: regras.pick({ cpf: true }),
-  corretor: regras.pick({ cpf: true, creci: true, uf: true }),
-  empresa: regras.pick({ cnpj: true, razao: true, creci: true, uf: true }),
+  corretor: regras.pick({ cpf: true, creci: true, creci_uf: true }),
+  empresa: regras.pick({ cnpj: true, razao_social: true, creci: true, creci_uf: true }),
 };
 
 async function mudarEtapa(destino: 1 | 2) {
@@ -86,38 +91,78 @@ async function mudarEtapa(destino: 1 | 2) {
   titulo.value?.focus();
 }
 
-async function enviar(evento: SubmitEvent) {
-  const form = evento.currentTarget as HTMLFormElement;
-  const regraAtual =
-    etapa.value === 1 || !perfil.value
-      ? regras.pick({ perfil: true })
-      : regrasPorPerfil[perfil.value];
-  const resultado = regraAtual.safeParse(
-    Object.fromEntries(new FormData(form)),
-  );
+async function consultarPerfil() {
+  const usuario = auth.user;
+  consultando.value = true;
+  erroConsulta.value = "";
+  try {
+    const resposta = await apiRequest<{ perfil: PerfilAnunciante }>("/perfil");
+    if (auth.user !== usuario) return;
+    auth.perfilAnunciante = resposta.perfil;
+    await navigateTo("/admin/inicial", { replace: true });
+  } catch (erro) {
+    if (auth.user !== usuario) return;
+    if ((erro as FetchError).statusCode === 404) {
+      auth.perfilAnunciante = null;
+    } else {
+      erroConsulta.value = "Não foi possível consultar seu perfil de anunciante.";
+    }
+  } finally {
+    consultando.value = false;
+  }
+}
+onMounted(consultarPerfil);
+
+function continuar() {
+  const resultado = regras.shape.perfil.safeParse(perfil.value);
   if (!resultado.success) {
-    erros.value = {};
+    erros.value.perfil = resultado.error.issues[0]!.message;
+    return;
+  }
+  mudarEtapa(2);
+}
+
+async function enviar(evento: SubmitEvent) {
+  if (enviando.value || !perfil.value) return;
+  const form = evento.currentTarget as HTMLFormElement;
+  const resultado = regrasPorPerfil[perfil.value].safeParse(Object.fromEntries(new FormData(form)));
+  erros.value = {};
+  erroEnvio.value = "";
+  if (!resultado.success) {
     for (const problema of resultado.error.issues) {
       erros.value[String(problema.path[0])] = problema.message;
     }
-    const primeiro = form.elements.namedItem(
-      String(resultado.error.issues[0]!.path[0]),
-    );
-    if (primeiro instanceof RadioNodeList)
-      (primeiro[0] as HTMLInputElement)?.focus();
-    else if (primeiro instanceof HTMLElement) primeiro.focus();
     return;
   }
-  if (etapa.value === 1) return mudarEtapa(2);
-  if (!demonstracao || !perfil.value) return;
-  conta.concluirAdesaoDemonstrativa(perfil.value);
-  await navigateTo("/admin/inicial", { replace: true });
+
+  const usuario = auth.user;
+  enviando.value = true;
+  try {
+    await apiRequest("/perfil", {
+      method: "POST",
+      body: { perfil: perfil.value, ...resultado.data },
+    });
+    if (auth.user !== usuario) return;
+    auth.perfilAnunciante = perfil.value;
+    await navigateTo("/admin/inicial", { replace: true });
+  } catch (erro) {
+    const falha = erro as FetchError<{ message?: string; errors?: Record<string, string[]> }>;
+    erroEnvio.value = Object.values(falha.data?.errors ?? {}).flat()[0]
+      || falha.data?.message || "Não foi possível cadastrar seu perfil. Tente novamente.";
+  } finally {
+    enviando.value = false;
+  }
 }
 </script>
 
 <template>
-  <section class="adesao" aria-labelledby="titulo-etapa">
-    <div class="conteudo">
+  <section class="adesao" aria-label="Cadastro de anunciante">
+    <p v-if="consultando" class="conteudo" role="status">Consultando seu perfil…</p>
+    <div v-else-if="erroConsulta" class="conteudo">
+      <p role="alert">{{ erroConsulta }}</p>
+      <button type="button" class="btn-primary" @click="consultarPerfil">Tentar novamente</button>
+    </div>
+    <div v-else class="conteudo">
       <p class="etapa">
         Etapa {{ etapa }} de 2 <span aria-hidden="true">/</span>
         {{ etapa === 1 ? "Perfil" : "Identificação" }}
@@ -134,7 +179,7 @@ async function enviar(evento: SubmitEvent) {
         }}
       </h2>
 
-      <form novalidate @submit.prevent="enviar">
+      <form novalidate @submit.prevent="etapa === 1 ? continuar() : enviar($event)">
         <fieldset
           class="etapa-formulario"
           v-show="etapa === 1"
@@ -183,7 +228,7 @@ async function enviar(evento: SubmitEvent) {
         <fieldset
           class="etapa-formulario"
           v-show="etapa === 2"
-          :disabled="etapa !== 2"
+          :disabled="etapa !== 2 || enviando"
           :key="perfil"
           aria-label="Identificação"
         >
@@ -223,18 +268,18 @@ async function enviar(evento: SubmitEvent) {
               }}</small>
             </div>
             <div v-if="perfil === 'empresa'" class="campo">
-              <label for="razao">Razão social</label>
+              <label for="razao_social">Razão social</label>
               <input
-                id="razao"
-                name="razao"
+                id="razao_social"
+                name="razao_social"
                 required
-                :aria-invalid="!!erros.razao"
-                :aria-describedby="erros.razao ? 'erro-razao' : undefined"
+                :aria-invalid="!!erros.razao_social"
+                :aria-describedby="erros.razao_social ? 'erro-razao_social' : undefined"
                 autocomplete="organization"
                 placeholder="Nome empresarial"
               />
-              <small v-if="erros.razao" id="erro-razao" class="erro">{{
-                erros.razao
+              <small v-if="erros.razao_social" id="erro-razao_social" class="erro">{{
+                erros.razao_social
               }}</small>
             </div>
             <div v-if="perfil !== 'proprietario'" class="campo curto">
@@ -252,39 +297,29 @@ async function enviar(evento: SubmitEvent) {
               }}</small>
             </div>
             <div v-if="perfil !== 'proprietario'" class="campo curto">
-              <label for="uf">UF do CRECI</label>
+              <label for="creci_uf">UF do CRECI</label>
               <select
-                id="uf"
-                name="uf"
+                id="creci_uf"
+                name="creci_uf"
                 required
-                :aria-invalid="!!erros.uf"
-                :aria-describedby="erros.uf ? 'erro-uf' : undefined"
+                :aria-invalid="!!erros.creci_uf"
+                :aria-describedby="erros.creci_uf ? 'erro-creci_uf' : undefined"
               >
                 <option value="">Selecione</option>
                 <option v-for="uf in ufs" :key="uf">{{ uf }}</option>
               </select>
-              <small v-if="erros.uf" id="erro-uf" class="erro">{{
-                erros.uf
+              <small v-if="erros.creci_uf" id="erro-creci_uf" class="erro">{{
+                erros.creci_uf
               }}</small>
             </div>
           </div>
-          <p class="aviso">
-            {{
-              demonstracao
-                ? "Use dados fictícios nesta etapa de identificação."
-                : "O cadastro de anunciantes estará disponível em breve."
-            }}
-          </p>
+          <p v-if="erroEnvio" class="erro" role="alert">{{ erroEnvio }}</p>
           <div class="acoes">
             <button type="button" class="voltar" @click="mudarEtapa(1)">
               <ArrowLeft :size="16" aria-hidden="true" /> Voltar
             </button>
-            <button type="submit" class="btn-primary" :disabled="!demonstracao">
-              {{
-                demonstracao
-                  ? "Acessar painel administrativo"
-                  : "Concluir cadastro"
-              }}
+            <button type="submit" class="btn-primary">
+              {{ enviando ? "Cadastrando…" : "Acessar painel administrativo" }}
             </button>
           </div>
         </fieldset>

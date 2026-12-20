@@ -8,7 +8,7 @@ Revisão de 16 de dezembro de 2026.
 
 Leia os capítulos nesta ordem: README, Projeto e estrutura do frontend, Design system, GUI dos anunciantes e Páginas, destinos e pendências. Os caminhos de código citados partem de `frontend/`. Depois da leitura, confira o componente real, seus consumidores e as alterações manuais existentes.
 
-O Meu Lugar tem um cadastro comum. Quem procura imóvel usa a área do cliente em `/infos-usuario/`. Quem pretende anunciar poderá passar por uma adesão para acessar o painel em `/admin/`. O fluxo de adesão e as permissões ainda precisam ser definidos.
+O Meu Lugar tem um cadastro comum. Quem procura imóvel usa a área do cliente em `/infos-usuario/`. Quem pretende anunciar poderá passar por uma adesão para acessar o painel em `/admin/`. A adesão consulta e cria o perfil pela API. As permissões administrativas seguem pendentes.
 
 Na área do cliente, use Anuncie seu imóvel como referência para formulários em etapas. Preferências de busca segue o mesmo painel, cartões, alinhamento, barra de progresso e navegação. Quando faltar uma referência interna, priorize os portais do diretório indicado abaixo e adapte a solução ao contexto da tela.
 
@@ -38,7 +38,7 @@ Quando uma tarefa exigir encontrar ou pesquisar outros portais imobiliários, co
 
 ## Princípios de implementação
 
-- Priorize a manutenção por quem tem pouca experiência com Vue. Em Anuncie seu imóvel, um único formulário controla o perfil e a etapa na própria página. Separe componentes quando isso facilitar a leitura e evite duplicar o estado entre pai e filho.
+- Priorize a manutenção por quem tem pouca experiência com Vue. Em Anuncie seu imóvel, um único formulário controla o perfil e a etapa na própria página. Mantenha escolha, validação e envio fáceis de localizar. Prefira HTML nativo, mensagens diretas e abstrações que simplifiquem a leitura para quem dará manutenção.
 
 - Nos formulários, siga o cadastro de conta. Declare as regras dos campos juntos em um objeto Zod no próprio componente e valide os dados com `safeParse` antes de avançar ou enviar. Em fluxos por etapas, valide os campos da etapa atual. Use Maska nos campos com formato definido e associe cada erro ao campo ou à etapa correspondente.
 

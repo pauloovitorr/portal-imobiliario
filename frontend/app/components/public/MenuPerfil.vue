@@ -14,7 +14,7 @@ import {
 defineProps<{ mobile?: boolean }>();
 const emit = defineEmits<{ navegar: [] }>();
 
-const authStore = useAuthStore();
+const auth = useAuthStore();
 const { $swal } = useNuxtApp();
 // Uso um identificador por instância porque os dois menus podem estar no DOM.
 const idPainel = useId();
@@ -43,7 +43,7 @@ function aoSairDoPerfil(evento: FocusEvent) {
 }
 
 const identidade = computed(() => {
-  const nome = authStore.user?.name.trim() || "Perfil";
+  const nome = auth.user?.name.trim() || "Perfil";
   const [primeiroNome, ...sobrenomes] = nome.split(/\s+/);
   const iniciais = nome[0] + (sobrenomes.at(-1)?.[0] ?? "");
 
@@ -51,10 +51,10 @@ const identidade = computed(() => {
 });
 
 async function sair() {
-  if (authStore.saindo) return;
+  if (auth.saindo) return;
 
   try {
-    await authStore.logout();
+    await auth.logout();
   } catch {
     await $swal.fire({
       icon: "error",
@@ -112,8 +112,8 @@ const gruposPerfil: { titulo: string; itens: OpcaoPerfil[] }[] = [
     <div v-if="mobile" class="identidade-perfil">
       <span class="avatar-perfil" aria-hidden="true">{{ identidade.iniciais }}</span>
       <div>
-        <strong>{{ authStore.user?.name }}</strong>
-        <span class="email-perfil">{{ authStore.user?.email }}</span>
+        <strong>{{ auth.user?.name }}</strong>
+        <span class="email-perfil">{{ auth.user?.email }}</span>
       </div>
     </div>
     <button
@@ -123,7 +123,7 @@ const gruposPerfil: { titulo: string; itens: OpcaoPerfil[] }[] = [
       class="botao-perfil"
       :aria-expanded="perfilAberto"
       :aria-controls="idPainel"
-      :title="authStore.user?.name"
+      :title="auth.user?.name"
       @click="alternarPerfil"
     >
       <span class="avatar-perfil" aria-hidden="true">{{ identidade.iniciais }}</span>
@@ -154,11 +154,11 @@ const gruposPerfil: { titulo: string; itens: OpcaoPerfil[] }[] = [
           v-else
           class="opcao-perfil"
           type="button"
-          :disabled="!item.acao || authStore.saindo"
+          :disabled="!item.acao || auth.saindo"
           @click="item.acao?.()"
         >
           <component :is="item.icone" :size="18" aria-hidden="true" />
-          {{ item.acao === sair && authStore.saindo ? "Saindo…" : item.texto }}
+          {{ item.acao === sair && auth.saindo ? "Saindo…" : item.texto }}
         </button>
         </template>
       </div>

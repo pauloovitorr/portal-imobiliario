@@ -11,3 +11,4 @@ Route::get('/user', function (Request $request) {
 
 include __DIR__ . '/api/auth.php';
 include __DIR__ . '/api/register.php';
+include __DIR__ . '/api/infos-usuario.php';

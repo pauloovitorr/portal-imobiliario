@@ -1,10 +1,10 @@
 export default defineNuxtRouteMiddleware(async (to) => {
   if (!/^\/infos-usuario(?:\/|$)/i.test(to.path)) return
 
-  const conta = useAuthStore()
-  await conta.restaurarSessao()
+  const auth = useAuthStore();
+  await auth.restaurarSessao()
 
-  if (!conta.isAuthenticated) {
+  if (!auth.isAuthenticated) {
     return navigateTo(
       {
         path: '/entrar',

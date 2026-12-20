@@ -1,11 +1,11 @@
 <script setup lang="ts">
-const authStore = useAuthStore()
+const auth = useAuthStore();
 const route = useRoute()
 
 if (import.meta.client) {
   watch(() => route.name, (nome) => {
     if (['criar-conta', 'ativar-conta', 'email-verificado'].includes(String(nome))) return
-    authStore.restaurarSessao()
+    auth.restaurarSessao()
   }, { immediate: true })
 }
 </script>

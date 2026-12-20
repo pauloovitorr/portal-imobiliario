@@ -3,23 +3,16 @@
 namespace App\Services\InfosUsuario;
 
 use App\Models\AnunciantePerfil;
+use App\Models\User;
 
 class PerfilService
 {
-    public function create(array $data)
+    public function createPerfil(User $user, array $dados): void
     {
-
-        try {
-            $payload = $this->payloadNormalizado($data);
-            AnunciantePerfil::create($payload);
-
-        } catch (\Exception $e) {
-            throw new \Exception('Erro ao criar o perfil do anunciante: '.$e->getMessage());
-        }
-
+        $user->perfilAnunciante()->create($this->payloadNormalizado($dados));
     }
 
-    public function payloadNormalizado(array $dados): array
+    private function payloadNormalizado(array $dados): array
     {
 
         $perfil = $dados['perfil'];
@@ -33,4 +26,10 @@ class PerfilService
             'creci_uf' => $perfil === 'proprietario' ? null : ($dados['creci_uf'] ?? null),
         ];
     }
+
+    public function buscarPerfil(User $user): ?AnunciantePerfil
+{
+    return $user->perfilAnunciante()->first();
+}
+
 }

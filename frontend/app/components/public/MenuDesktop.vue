@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Heart, Menu, X } from '@lucide/vue'
 
-const authStore = useAuthStore()
+const auth = useAuthStore();
 
 const props = defineProps<{
   isMenuOpen: boolean
@@ -27,13 +27,13 @@ const handleClick = (): void => {
 
     <PublicMenuNavegacao />
 
-    <div v-if="!authStore.consultandoSessao" class="actions-desktop">
-      <NuxtLink :to="authStore.isAuthenticated ? '/infos-usuario/favoritos' : '/entrar?continuar=favoritos'"
-        class="btn-icon" :aria-label="authStore.isAuthenticated ? 'Favoritos' : 'Entrar para ver favoritos'">
+    <div v-if="!auth.consultandoSessao" class="actions-desktop">
+      <NuxtLink :to="auth.isAuthenticated ? '/infos-usuario/favoritos' : '/entrar?continuar=favoritos'"
+        class="btn-icon" :aria-label="auth.isAuthenticated ? 'Favoritos' : 'Entrar para ver favoritos'">
         <Heart class="icon" aria-hidden="true" />
         <span class="badge"></span>
       </NuxtLink>
-      <template v-if="!authStore.isAuthenticated">
+      <template v-if="!auth.isAuthenticated">
         <div class="nav-item">
           <NuxtLink to="/entrar" class="nav-link">Entrar</NuxtLink>
         </div>

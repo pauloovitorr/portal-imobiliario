@@ -20,7 +20,7 @@ O Meu Lugar reúne home, listagem, detalhes de imóveis e telas de conta. Busca 
 | `/ativar-conta` | `ativar-conta.vue` | Aviso de envio do e-mail e instruções de ativação. |
 | `/email-verificado` | `email-verificado.vue` | Consulta a verificação assinada e apresenta o resultado da API. |
 | `/redefinir-senha` | `redefinir-senha.vue` | Solicitação do link e troca de senha após validar o hash. |
-| `/infos-usuario/anunciar-imovel` | `infos-usuario/anunciar-imovel.vue` | Formulário demonstrativo de adesão do anunciante, dentro do layout da área do cliente. |
+| `/infos-usuario/anunciar-imovel` | `infos-usuario/anunciar-imovel.vue` | Cadastro de perfil de anunciante via API, dentro do layout da área do cliente. |
 | `/admin/inicial` | `admin/inicial.vue` | Dashboard responsivo e demonstrativo. A rota ainda permite acesso direto sem autenticação. |
 
 ## Componentes e interações
@@ -46,9 +46,9 @@ As páginas em `app/pages/infos-usuario/` usam o layout `paginas-portal-logado`.
 | `historico-de-busca` | Estado vazio de buscas recentes. |
 | `notificacoes` | Estado vazio de novidades. |
 | `preferencias-de-busca` | Formulário em cinco etapas, com resumo e edição das escolhas enquanto a página estiver aberta. |
-| `anunciar-imovel` | Formulário demonstrativo de duas etapas para selecionar o perfil e informar os dados de identificação. |
+| `anunciar-imovel` | Consulta GET /perfil ao abrir. Um perfil existente leva ao painel. Com 404, o formulário permite escolher o perfil e concluir o cadastro com POST /perfil. |
 
-O menu lateral e o perfil público seguem a sequência Meus dados, Favoritos, Alertas de anúncios, Histórico de busca, Notificações, Preferências de busca, Anuncie seu imóvel e Sair. A adesão demonstrativa fica em `/infos-usuario/anunciar-imovel`; a antiga rota `/anunciar-imovel` foi removida. O perfil do topo e o da gaveta mobile compartilham `MenuPerfil.vue`. Antes de alterar uma opção, confira também `app/components/conta/Menu.vue`.
+O menu lateral e o perfil público seguem a sequência Meus dados, Favoritos, Alertas de anúncios, Histórico de busca, Notificações, Preferências de busca, Anuncie seu imóvel e Sair. A adesão fica em `/infos-usuario/anunciar-imovel`; a antiga rota `/anunciar-imovel` foi removida. O perfil do topo e o da gaveta mobile compartilham `MenuPerfil.vue`. Antes de alterar uma opção, confira também `app/components/conta/Menu.vue`.
 
 ### Área do anunciante
 
@@ -58,11 +58,11 @@ O Nuxt registra `main.css` e depois `admin/main.admin.css`. Cada arquivo importa
 
 ## Conta e sessão
 
-- Use `useApiRequest()` para as chamadas Laravel no frontend. Passe caminhos relativos à API, como `/register` e `/login`. O composable usa `config.public.apiBase` para montar o destino final e `config.public.backendUrl` para obter o cookie em `/sanctum/csrf-cookie`. As chamadas passam pelo cliente do Sanctum.
+- Use `useApiRequest()` para as chamadas Laravel no frontend. Passe caminhos relativos à API, como `/register` e `/login`. O composable usa `config.public.apiBase` como base das chamadas. O cliente do Sanctum gerencia os cookies e o cabeçalho CSRF e consulta `/sanctum/csrf-cookie` na origem Laravel quando precisa inicializar o cookie.
 - O cadastro envia `nome`, `email`, `telefone`, `senha` e `senha_confirmation`. Após a resposta, encaminha para `/ativar-conta?hash=...` usando o valor retornado pelo Laravel. A página consulta `GET /api/email/verify/:hash` para obter o endereço e o estado do aviso. Acesso sem hash mantém as instruções genéricas.
 - O e-mail aponta para `/email-verificado?id=...&hash=...&signature=...`, com `expires` quando o Laravel emitir assinatura temporária. O listener atual usa `signedRoute`. O Nuxt repassa os parâmetros a `GET /api/email/verify/:id/:hash`, e o Laravel devolve JSON. Apenas `success` confirmado pela API mostra **Entrar na minha conta**. O acesso direto sem os dados do link exibe orientação para conferir o e-mail.
 - O login envia `POST /api/login` com email e senha. A página salva `resposta.data` no Pinia e navega para a home. Os formulários usam Zod e SweetAlert2. O telefone recebe máscara com Maska. Login e recuperação compartilham [acesso-conta.css](../app/assets/css/acesso-conta.css).
-- [app.vue](../app/app.vue) chama `restaurarSessao()` no primeiro onMounted, inclusive após F5. Mesmo com `client.initialRequest: false`, a [store](../app/stores/auth.ts) consulta explicitamente `GET /api/user`. Essa resposta traz o usuário diretamente. O Pinia guarda a identidade em memória. Durante a consulta, o menu aguarda o fim de `consultandoSessao`. Um 401 limpa o usuário. Falhas de rede geram aviso no console e podem deixar o menu em estado de visitante.
+- [app.vue](../app/app.vue) chama `restaurarSessao()` no primeiro onMounted, inclusive após F5. Mesmo com `client.initialRequest: false`, a [store](../app/stores/auth.ts) consulta explicitamente `GET /api/user`. Essa resposta traz o usuário diretamente. O Pinia guarda a identidade em memória. A página de adesão preenche `perfilAnunciante` com a categoria retornada por GET /perfil ou confirmada após POST /perfil. A store limpa essa categoria ao sair ou trocar de usuário. Durante a consulta, o menu aguarda o fim de `consultandoSessao`. Um 401 limpa o usuário. Falhas de rede geram aviso no console e podem deixar o menu em estado de visitante.
 - **Sair** envia `POST /api/logout`. A store bloqueia envios repetidos e limpa o usuário em caso de sucesso ou 401. Após a saída, o portal fecha a gaveta mobile e volta à home. Outros erros preservam o usuário e exibem um alerta.
 - A recuperação usa três chamadas POST. `/api/link-redefinir-senha` recebe o e-mail. Ao abrir `/redefinir-senha?hash=...`, a página consulta `/api/redefinir-senha/validar-link` antes de renderizar. Somente `valido: true` abre o formulário de senha. Links inválidos ou expirados geram aviso e permitem pedir outro. `/api/redefinir-senha` recebe hash, senha e senha_confirmation. Após confirmar o sucesso, o usuário volta a `/entrar`.
 

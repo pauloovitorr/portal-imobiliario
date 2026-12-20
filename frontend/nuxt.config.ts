@@ -53,7 +53,7 @@ export default defineNuxtConfig({
   // LARAVEL SANCTUM
   sanctum: {
     // URL base do  backend Laravel
-    baseUrl: process.env.NUXT_PUBLIC_BACKEND_URL,
+    baseUrl: process.env.NUXT_PUBLIC_BACKEND_URL || 'http://localhost:8000',
 
     client: {
       initialRequest: false,

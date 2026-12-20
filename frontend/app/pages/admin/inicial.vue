@@ -5,6 +5,9 @@ definePageMeta({ layout: "admin" });
 useSeoMeta({ title: "Visão geral" });
 
 const auth = useAuthStore();
+
+console.log(auth.perfilAnunciante);
+
 const primeiroNome = computed(() => auth.user?.name.trim().split(/\s+/)[0] || "Paulo");
 
 // Uso dados ilustrativos para avaliar o espaço de cada bloco do painel.

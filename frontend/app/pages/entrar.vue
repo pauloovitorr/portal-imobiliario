@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { z } from "zod";
+import type { User } from "~/stores/auth";
 import type { FetchError } from "ofetch";
 
 
-const authStore = useAuthStore();
+const auth = useAuthStore();
 const rota = useRoute();
 
 definePageMeta({ layout: false });
@@ -59,12 +60,12 @@ async function enviarLogin() {
   });
 
   try {
-    const dadosUser = await apiRequest("/login", {
+    const dadosUser = await apiRequest<{ data: User }>("/login", {
       method: "POST",
       body: resultado.data,
     });
 
-    authStore.setUser(dadosUser.data);
+    auth.setUser(dadosUser.data);
 
     await $swal.close();
 

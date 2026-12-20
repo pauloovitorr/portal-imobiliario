@@ -5,7 +5,7 @@ definePageMeta({
   layout: "paginas-portal-logado",
   title: "Meus dados",
 });
-const conta = useAuthStore();
+const auth = useAuthStore();
 const nome = ref("");
 const telefone = ref("");
 const erros = reactive({ nome: "", telefone: "" });
@@ -29,7 +29,7 @@ function validar(campo: "nome" | "telefone") {
 }
 
 watch(
-  () => conta.user,
+  () => auth.user,
   (usuario) => {
     erros.nome = erros.telefone = "";
     nome.value = usuario?.name ?? "";
@@ -52,7 +52,7 @@ watch(
         :aria-invalid="!!erros.nome"
         :aria-describedby="erros.nome ? 'erro-nome' : undefined"
         autocomplete="name"
-        :disabled="!conta.user"
+        :disabled="!auth.user"
       />
       <small v-if="erros.nome" id="erro-nome" class="erro" role="status">{{
         erros.nome
@@ -68,7 +68,7 @@ watch(
         v-maska="{ mask: ['(##) ####-####', '(##) #####-####'] }"
         type="tel"
         autocomplete="tel-national"
-        :disabled="!conta.user"
+        :disabled="!auth.user"
       />
       <small
         v-if="erros.telefone"
@@ -80,7 +80,7 @@ watch(
       <label for="conta-email">E-mail</label>
       <input
         id="conta-email"
-        :value="conta.user?.email"
+        :value="auth.user?.email"
         type="email"
         disabled
       />

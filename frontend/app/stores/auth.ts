@@ -1,8 +1,6 @@
-// stores/auth.ts
 import { defineStore } from 'pinia'
 import type { FetchError } from 'ofetch'
 
-// Ajuste os campos conforme o que sua API /api/user retorna
 export interface User {
   id: number
   name: string
@@ -11,57 +9,21 @@ export interface User {
   role?: string
 }
 
-export const perfisAnunciante = ['proprietario', 'corretor', 'empresa'] as const
-export type PerfilAnunciante = typeof perfisAnunciante[number]
-const chaveAdesao = 'meu-lugar:adesao-demonstrativa'
+export type PerfilAnunciante = 'proprietario' | 'corretor' | 'empresa'
 
 export const useAuthStore = defineStore('auth', () => {
   const { apiRequest } = useApiRequest()
+  const user = ref<User | null>(null)
+  const perfilAnunciante = ref<PerfilAnunciante | null>(null)
+  const isAuthenticated = computed(() => user.value !== null)
   const consultandoSessao = ref(true)
   const saindo = ref(false)
-  // STATE (o dado que fica salvo na memória compartilhada)
-  const user = ref<User | null>(null)
-  const perfilDemonstrativo = ref<PerfilAnunciante | null>(null)
   let consultaSessao: Promise<void> | undefined
 
-  // GETTERS (atalhos reativos baseados no state)
-  const isAuthenticated = computed(() => user.value !== null)
-  const podeAcessarPainel = computed(() => import.meta.dev && isAuthenticated.value && !!perfilDemonstrativo.value)
-
-  function restaurarAdesao(usuario: User | null) {
-    perfilDemonstrativo.value = null
-    if (!import.meta.dev || !import.meta.client) return
-    try {
-      const registro = JSON.parse(sessionStorage.getItem(chaveAdesao) ?? 'null')
-      if (usuario && registro?.usuarioId === usuario.id && perfisAnunciante.includes(registro.perfil)) {
-        perfilDemonstrativo.value = registro.perfil
-      } else {
-        sessionStorage.removeItem(chaveAdesao)
-      }
-    } catch {
-      // Sem armazenamento disponível, mantenho a demonstração apenas em memória.
-    }
-  }
-
-  function concluirAdesaoDemonstrativa(perfil: PerfilAnunciante) {
-    if (!import.meta.dev || !import.meta.client || !user.value) return
-    perfilDemonstrativo.value = perfil
-    try {
-      sessionStorage.setItem(chaveAdesao, JSON.stringify({ usuarioId: user.value.id, perfil }))
-    } catch {
-      // A navegação na aba continua mesmo se o navegador bloquear a gravação.
-    }
-  }
-
-  // ACTIONS (funções para salvar ou limpar o usuário)
-  const setUser = (userData: User | null) => {
-    restaurarAdesao(userData)
-    user.value = userData
+  function setUser(usuario: User | null) {
+    if (!usuario || user.value?.id !== usuario.id) perfilAnunciante.value = null
+    user.value = usuario
     consultandoSessao.value = false
-  }
-
-  const clearUser = () => {
-    setUser(null)
   }
 
   async function consultarUsuario() {
@@ -74,7 +36,7 @@ export const useAuthStore = defineStore('auth', () => {
     } catch (erro) {
       if (!consultandoSessao.value) return
       if ((erro as FetchError).statusCode === 401) {
-        clearUser()
+        setUser(null)
         return
       }
       console.warn('Não foi possível consultar a sessão.')
@@ -85,7 +47,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   function restaurarSessao() {
     if (!consultandoSessao.value) return
-    // O middleware e o primeiro onMounted podem aguardar a mesma requisição.
+    // O app e o middleware aguardam a mesma consulta.
     return consultaSessao ??= consultarUsuario()
   }
 
@@ -102,12 +64,11 @@ export const useAuthStore = defineStore('auth', () => {
       saindo.value = false
     }
 
-    clearUser()
+    setUser(null)
   }
 
   return {
-    podeAcessarPainel,
-    concluirAdesaoDemonstrativa,
+    perfilAnunciante,
     saindo,
     logout,
     user,
@@ -115,6 +76,5 @@ export const useAuthStore = defineStore('auth', () => {
     restaurarSessao,
     isAuthenticated,
     setUser,
-    clearUser,
   }
 })

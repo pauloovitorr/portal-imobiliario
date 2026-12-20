@@ -10,7 +10,7 @@ const emit = defineEmits<{
   (e: 'close-menu'): void
 }>()
 
-const authStore = useAuthStore();
+const auth = useAuthStore();
 const openSubmenu = ref<string | null>(null);
 
 const toggleSubmenu = (menu: string): void => {
@@ -22,7 +22,7 @@ const handleClose = (): void => {
   emit('close-menu');
 }
 
-watch(() => authStore.isAuthenticated, (autenticado) => {
+watch(() => auth.isAuthenticated, (autenticado) => {
   if (!autenticado && props.isMenuOpen) handleClose()
 })
 
@@ -49,11 +49,11 @@ watch(() => props.isMenuOpen, (aberto, _anterior, limpar) => {
       <div v-if="isMenuOpen" class="menu-mobile-container">
         <div class="fundo-escuro" @click="handleClose"></div>
 
-        <aside class="gaveta-mobile" :class="{ autenticado: authStore.isAuthenticated }" @keydown.esc="handleClose">
+        <aside class="gaveta-mobile" :class="{ autenticado: auth.isAuthenticated }" @keydown.esc="handleClose">
           <div class="gaveta-header">
 
 
-            <NuxtLink v-if="!authStore.isAuthenticated" to="/" class="navbar-logo">
+            <NuxtLink v-if="!auth.isAuthenticated" to="/" class="navbar-logo">
               <div class="logo-icon">
                 <NuxtImg src="/meulugar.png" width="200px" alt="Logo do portal imobiliário" format="webp"
                   loading="lazy" />
@@ -66,7 +66,7 @@ watch(() => props.isMenuOpen, (aberto, _anterior, limpar) => {
           </div>
 
           <div class="gaveta-conteudo">
-            <PublicMenuPerfil v-if="authStore.isAuthenticated" mobile @navegar="handleClose" />
+            <PublicMenuPerfil v-if="auth.isAuthenticated" mobile @navegar="handleClose" />
             <nav class="nav-mobile-menu">
 
               <div class="nav-mobile-item">
@@ -103,17 +103,17 @@ watch(() => props.isMenuOpen, (aberto, _anterior, limpar) => {
               </div>
 
               <a href="#" class="nav-mobile-link" @click="handleClose">Buscar imobiliárias</a>
-              <NuxtLink v-if="!authStore.consultandoSessao"
-                :to="authStore.isAuthenticated ? '/infos-usuario/anunciar-imovel' : '/entrar?continuar=anunciar-imovel'"
+              <NuxtLink v-if="!auth.consultandoSessao"
+                :to="auth.isAuthenticated ? '/infos-usuario/anunciar-imovel' : '/entrar?continuar=anunciar-imovel'"
                 class="nav-mobile-link" @click="handleClose">Anunciar imóvel</NuxtLink>
-              <NuxtLink v-if="!authStore.consultandoSessao && !authStore.isAuthenticated"
+              <NuxtLink v-if="!auth.consultandoSessao && !auth.isAuthenticated"
                 to="/entrar?continuar=favoritos" class="nav-mobile-link fav-link" @click="handleClose">
                 <span>Favoritos</span>
                 <Heart class="icon-sm" />
               </NuxtLink>
             </nav>
 
-            <div v-if="!authStore.consultandoSessao && !authStore.isAuthenticated" class="acoes-mobile">
+            <div v-if="!auth.consultandoSessao && !auth.isAuthenticated" class="acoes-mobile">
               <NuxtLink to="/entrar" class="btn-secondary" @click="handleClose">Entrar</NuxtLink>
               <NuxtLink to="/criar-conta" class="btn-primary" @click="handleClose">Criar conta</NuxtLink>
             </div>

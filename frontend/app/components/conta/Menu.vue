@@ -4,7 +4,7 @@ import { Bell, BellRing, ChevronDown, Heart, History, HousePlus, LogOut, Sliders
 const aberto = ref(false);
 const botaoMenu = ref<HTMLButtonElement | null>(null);
 const rota = useRoute();
-const conta = useAuthStore();
+const auth = useAuthStore();
 const { $swal } = useNuxtApp();
 watch(() => rota.path, () => { aberto.value = false; });
 
@@ -15,10 +15,10 @@ function fecharComEscape() {
 }
 
 async function sair() {
-  if (conta.saindo) return;
+  if (auth.saindo) return;
 
   try {
-    await conta.logout();
+    await auth.logout();
   } catch {
     await $swal.fire({
       icon: "error",
@@ -64,9 +64,9 @@ const grupos = [
           <span class="icone-opcao"><HousePlus :size="18" :stroke-width="1.75" aria-hidden="true" /></span>
           Anuncie seu imóvel
         </NuxtLink>
-        <button type="button" class="opcao" :disabled="conta.saindo" @click="sair">
+        <button type="button" class="opcao" :disabled="auth.saindo" @click="sair">
           <span class="icone-opcao"><LogOut :size="18" :stroke-width="1.75" aria-hidden="true" /></span>
-          {{ conta.saindo ? "Saindo…" : "Sair" }}
+          {{ auth.saindo ? "Saindo…" : "Sair" }}
         </button>
       </div>
     </div>

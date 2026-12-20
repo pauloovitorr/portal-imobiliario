@@ -10,11 +10,11 @@ A GUI atende imobiliárias, incorporadoras e proprietários. O protótipo respon
 | [Página inicial](../app/pages/admin/inicial.vue) | Indicadores, gráfico semanal e contatos recentes. | A navegação administrativa ainda é demonstrativa. Visualizar portal leva à home. |
 | [Configuração do Nuxt](../nuxt.config.ts) | SSR global desligado em desenvolvimento e regra de renderização no cliente para `/admin/**`. | A regra define a renderização. A proteção de acesso está pendente. |
 | [Store de autenticação](../app/stores/auth.ts) | Expõe usuário, estado da consulta, autenticação e logout. | Aguarde a consulta de sessão antes de decidir o que exibir. O campo opcional `role` ainda não estabelece as permissões de cada tipo de anunciante. |
-| [Perfil público](../app/components/public/MenuPerfil.vue) | Anuncie seu imóvel abre o formulário demonstrativo em `/infos-usuario/anunciar-imovel`; Sair funciona. | Definir o acesso e as permissões reais para entrar na GUI. |
+| [Perfil público](../app/components/public/MenuPerfil.vue) | Anuncie seu imóvel abre a adesão integrada à API em `/infos-usuario/anunciar-imovel`; Sair funciona. | Definir o acesso e as permissões reais para entrar na GUI. |
 
 ## Próximas decisões
 
-A pessoa que busca imóveis e a que pretende anunciar começam pelo mesmo cadastro. A área do cliente já tem navegação própria. O acesso ao painel de publicação, leads e métricas depende de uma etapa futura de adesão, que deverá contemplar também o corretor autônomo. CPF, CNPJ e categoria foram levantados como possibilidades. Confirme os campos, as regras e os contratos quando essa tarefa for definida.
+A pessoa que busca imóveis e a que pretende anunciar começam pelo mesmo cadastro. A área do cliente já tem navegação própria. A adesão já permite cadastrar proprietário, corretor autônomo ou empresa. A autorização das ações administrativas de publicação, leads e métricas é uma etapa distinta.
 
 1. Definir a primeira tarefa que o anunciante precisa realizar ao entrar e quais informações ajudam nessa tarefa.
 2. Identificar o que imobiliárias, incorporadoras e proprietários compartilham e quais diferenças precisam aparecer na interface. Confirmar de onde virá o tipo de anunciante antes de condicionar ações.
