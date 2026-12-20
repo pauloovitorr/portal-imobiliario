@@ -104,7 +104,7 @@ watch(() => props.isMenuOpen, (aberto, _anterior, limpar) => {
 
               <a href="#" class="nav-mobile-link" @click="handleClose">Buscar imobiliárias</a>
               <NuxtLink v-if="!auth.consultandoSessao"
-                :to="auth.isAuthenticated ? '/infos-usuario/anunciar-imovel' : '/entrar?continuar=anunciar-imovel'"
+                to="/admin/inicial"
                 class="nav-mobile-link" @click="handleClose">Anunciar imóvel</NuxtLink>
               <NuxtLink v-if="!auth.consultandoSessao && !auth.isAuthenticated"
                 to="/entrar?continuar=favoritos" class="nav-mobile-link fav-link" @click="handleClose">

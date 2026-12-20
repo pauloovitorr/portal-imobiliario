@@ -10,6 +10,10 @@ export interface User {
 }
 
 export type PerfilAnunciante = 'proprietario' | 'corretor' | 'empresa'
+export interface Sessao {
+  data: User
+  perfil: PerfilAnunciante | null
+}
 
 export const useAuthStore = defineStore('auth', () => {
   const { apiRequest } = useApiRequest()
@@ -20,19 +24,18 @@ export const useAuthStore = defineStore('auth', () => {
   const saindo = ref(false)
   let consultaSessao: Promise<void> | undefined
 
-  function setUser(usuario: User | null) {
-    if (!usuario || user.value?.id !== usuario.id) perfilAnunciante.value = null
-    user.value = usuario
+  function setUser(sessao: Sessao | null) {
+    user.value = sessao?.data ?? null
+    perfilAnunciante.value = sessao?.perfil ?? null
     consultandoSessao.value = false
   }
 
   async function consultarUsuario() {
     try {
-      // O /user devolve o usuário diretamente, sem o campo data do login.
-      const usuario = await apiRequest<User>('/user')
+      const sessao = await apiRequest<Sessao>('/user')
 
       // Evito sobrescrever um login ou logout concluído durante a consulta.
-      if (consultandoSessao.value) setUser(usuario)
+      if (consultandoSessao.value) setUser(sessao)
     } catch (erro) {
       if (!consultandoSessao.value) return
       if ((erro as FetchError).statusCode === 401) {

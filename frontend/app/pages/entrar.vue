@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { z } from "zod";
-import type { User } from "~/stores/auth";
+import type { Sessao } from "~/stores/auth";
 import type { FetchError } from "ofetch";
-
 
 const auth = useAuthStore();
 const rota = useRoute();
@@ -60,18 +59,31 @@ async function enviarLogin() {
   });
 
   try {
-    const dadosUser = await apiRequest<{ data: User }>("/login", {
+    await apiRequest("/login", {
       method: "POST",
       body: resultado.data,
     });
 
-    auth.setUser(dadosUser.data);
+    const sessao = await apiRequest<Sessao>("/user");
+    auth.setUser(sessao);
 
     await $swal.close();
 
+    const retorno = rota.query.redirect;
+    if (typeof retorno === "string" && /^\/admin(?:[/?#]|$)/i.test(retorno)) {
+      await navigateTo(retorno, { replace: true });
+      return;
+    }
     const destino = rota.query.continuar;
-    await navigateTo(destino === 'favoritos' || destino === 'anunciar-imovel' ? '/infos-usuario/' + destino : '/');
-
+    if (destino === "anunciar-imovel") {
+      await navigateTo("/admin/inicial", { replace: true });
+      return;
+    }
+    await navigateTo(
+      destino === "favoritos"
+        ? "/infos-usuario/" + destino
+        : "/",
+    );
   } catch (error) {
     const falha = error as FetchError<{ message?: string }>;
     await $swal.fire({

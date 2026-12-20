@@ -94,7 +94,7 @@ const gruposPerfil: { titulo: string; itens: OpcaoPerfil[] }[] = [
   {
     titulo: "Anunciando imóveis",
     itens: [
-      { texto: "Anuncie seu imóvel", icone: HousePlus, destino: "/infos-usuario/anunciar-imovel" },
+      { texto: "Anuncie seu imóvel", icone: HousePlus, destino: "/admin/inicial" },
       { texto: "Sair", icone: LogOut, acao: sair },
     ],
   },

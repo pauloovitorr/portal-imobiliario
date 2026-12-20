@@ -8,7 +8,7 @@ A GUI atende imobiliárias, incorporadoras e proprietários. O protótipo respon
 | --- | --- | --- |
 | [Layout administrativo](../app/layouts/admin.vue) | Topo, menu lateral e área central com rolagem própria. | Nas páginas do painel, use `definePageMeta({ layout: "admin" })`. |
 | [Página inicial](../app/pages/admin/inicial.vue) | Indicadores, gráfico semanal e contatos recentes. | A navegação administrativa ainda é demonstrativa. Visualizar portal leva à home. |
-| [Configuração do Nuxt](../nuxt.config.ts) | SSR global desligado em desenvolvimento e regra de renderização no cliente para `/admin/**`. | A regra define a renderização. A proteção de acesso está pendente. |
+| [Configuração do Nuxt](../nuxt.config.ts) | SSR global desligado em desenvolvimento e regra de renderização no cliente para `/admin/**`. | O middleware de anunciante exige sessão e perfil de empresa, corretor ou proprietário para navegar em /admin. |
 | [Store de autenticação](../app/stores/auth.ts) | Expõe usuário, estado da consulta, autenticação e logout. | Aguarde a consulta de sessão antes de decidir o que exibir. O campo opcional `role` ainda não estabelece as permissões de cada tipo de anunciante. |
 | [Perfil público](../app/components/public/MenuPerfil.vue) | Anuncie seu imóvel abre a adesão integrada à API em `/infos-usuario/anunciar-imovel`; Sair funciona. | Definir o acesso e as permissões reais para entrar na GUI. |
 

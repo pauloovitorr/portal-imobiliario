@@ -42,7 +42,7 @@ const auth = useAuthStore();
         <a href="#" class="nav-link">Buscar imobiliárias</a>
       </li>
       <li v-if="!auth.consultandoSessao" class="nav-item">
-        <NuxtLink :to="auth.isAuthenticated ? '/infos-usuario/anunciar-imovel' : '/entrar?continuar=anunciar-imovel'"
+        <NuxtLink to="/admin/inicial"
           class="nav-link">Anunciar imóvel</NuxtLink>
       </li>
     </ul>

@@ -1,10 +1,4 @@
 <script setup lang="ts">
-import type { FetchError } from "ofetch";
-import type { PerfilAnunciante } from "~/stores/auth";
-
-const auth = useAuthStore();
-const { apiRequest } = useApiRequest();
-
 // Carrego a Inter apenas nas páginas que usam o layout administrativo.
 useHead({
   link: [
@@ -15,20 +9,6 @@ useHead({
   ],
 });
 
-if (import.meta.client) {
-  await auth.restaurarSessao();
-  const usuario = auth.user;
-  if (usuario && !auth.perfilAnunciante) {
-    try {
-      const resposta = await apiRequest<{ perfil: PerfilAnunciante }>("/perfil");
-      if (auth.user === usuario) auth.perfilAnunciante = resposta.perfil;
-    } catch (erro) {
-      if ((erro as FetchError).statusCode !== 404) {
-        console.warn("Não foi possível carregar o perfil do anunciante.");
-      }
-    }
-  }
-}
 </script>
 
 <template>

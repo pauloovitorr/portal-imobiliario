@@ -89,6 +89,9 @@ watch(
       </button>
       <small>O salvamento dos dados estará disponível em breve.</small>
     </form>
+    <p v-if="auth.isAuthenticated && !auth.perfilAnunciante">
+      <NuxtLink class="preferencias" to="/infos-usuario/anunciar-imovel">Cadastrar perfil de anunciante</NuxtLink>
+    </p>
     <NuxtLink class="preferencias" to="/infos-usuario/preferencias-de-busca"
       >Ver preferências de busca</NuxtLink
     >

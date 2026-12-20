@@ -28,7 +28,10 @@ const regrasBusca = z.object({
 const erroBusca = ref("");
 function processarBusca() {
   const resultado = regrasBusca.safeParse({
-    finalidade: props.tipoFinalidade, tipo: tipoImovel.value, cidade: cidade.value, bairros: bairros.value,
+    finalidade: props.tipoFinalidade,
+    tipo: tipoImovel.value,
+    cidade: cidade.value,
+    bairros: bairros.value,
   });
   erroBusca.value = resultado.success ? "" : resultado.error.issues[0]!.message;
   if (!resultado.success) return;
