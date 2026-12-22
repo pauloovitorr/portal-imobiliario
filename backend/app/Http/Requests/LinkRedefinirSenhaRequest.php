@@ -15,6 +15,18 @@ class LinkRedefinirSenhaRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $email = $this->input('email');
+
+        if (is_string($email)) {
+            // Uso a mesma grafia de e-mail que adotei no cadastro.
+            $this->merge([
+                'email' => mb_strtolower(trim($email)),
+            ]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -23,7 +35,7 @@ class LinkRedefinirSenhaRequest extends FormRequest
     public function rules(): array
     {
         return [
-             'email' => ['required', 'string', 'email', 'min:5', 'max:255'],
+            'email' => ['required', 'string', 'email', 'min:5', 'max:255'],
         ];
     }
 

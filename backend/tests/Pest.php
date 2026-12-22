@@ -1,31 +1,52 @@
 <?php
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
+// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Tests\Traits\BancoDeTeste;
 
 /*
 |--------------------------------------------------------------------------
-| Test Case
+| Configuração dos testes
 |--------------------------------------------------------------------------
 |
-| The closure you provide to your test functions is always bound to a specific PHPUnit test
-| case class. By default, that class is "PHPUnit\Framework\TestCase". Of course, you may
-| need to change it using the "pest()" function to bind different classes or traits.
+| Aqui defino as configurações compartilhadas entre os testes.
+|
+| extend() -> Defino de qual classe meus testes vão herdar os recursos.
+| Ao utilizar o TestCase do Laravel, tenho acesso aos métodos getJson(),
+| postJson(), actingAs(), assertDatabaseHas(), entre outros.
+|
+| use() -> Permite adicionar Traits aos meus testes. Nesse caso, o
+| RefreshDatabase é responsável por auxiliar no isolamento do banco
+| de dados, evitando que um teste interfira nos resultados de outro.
+|
+| in() -> Defino em quais pastas essas configurações serão aplicadas,
+| incluindo suas respectivas subpastas.
+|
+| Mantenho os testes da pasta Unit fora dessa configuração para que
+| possam executar de forma independente, sem inicializar o Laravel.
 |
 */
 
 pest()->extend(TestCase::class)
- // ->use(RefreshDatabase::class)
+    // ->use(RefreshDatabase::class)
+    ->use(BancoDeTeste::class)
     ->in('Feature');
 
 /*
 |--------------------------------------------------------------------------
-| Expectations
+| Expectations personalizadas
 |--------------------------------------------------------------------------
 |
-| When you're writing tests, you often need to check that values meet certain conditions. The
-| "expect()" function gives you access to a set of "expectations" methods that you can use
-| to assert different things. Of course, you may extend the Expectation API at any time.
+| Aqui posso criar minhas próprias verificações, permitindo reutilizar
+| validações recorrentes e melhorar a legibilidade dos meus testes.
+|
+| Exemplo de utilização:
+|
+| expect(1)->toBeOne();
+|
+| Equivalente a:
+|
+| expect(1)->toBe(1);
 |
 */
 
@@ -35,16 +56,21 @@ expect()->extend('toBeOne', function () {
 
 /*
 |--------------------------------------------------------------------------
-| Functions
+| Funções auxiliares
 |--------------------------------------------------------------------------
 |
-| While Pest is very powerful out-of-the-box, you may have some testing code specific to your
-| project that you don't want to repeat in every file. Here you can also expose helpers as
-| global functions to help you to reduce the number of lines of code in your test files.
+| Aqui posso criar funções globais para reutilizar em diferentes testes,
+| evitando a duplicação de código.
+|
+| Posso utilizar essas funções para preparar dados, montar payloads ou
+| executar operações recorrentes durante os testes.
+|
+| Devo evitar adicionar funções muito específicas de uma funcionalidade,
+| mantendo aqui apenas aquelas que fazem sentido compartilhar.
 |
 */
 
 function something()
 {
-    // ..
+    // ...
 }

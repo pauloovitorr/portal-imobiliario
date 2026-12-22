@@ -15,6 +15,26 @@ class RegisteredUserRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $email = $this->input('email');
+        $telefone = $this->input('telefone');
+
+        if (is_string($email)) {
+            // Padronizo o e-mail antes de verificar se ele já está em uso.
+            $this->merge([
+                'email' => mb_strtolower(trim($email)),
+            ]);
+        }
+
+        if (is_string($telefone)) {
+            // Removo a máscara antes de validar a quantidade de dígitos.
+            $this->merge([
+                'telefone' => preg_replace('/\D+/', '', $telefone),
+            ]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -23,9 +43,9 @@ class RegisteredUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nome' => ['required', 'string', 'min:4' ,'max:255'],
+            'nome' => ['required', 'string', 'min:4', 'max:255'],
             'email' => ['required', 'string', 'email', 'min:5', 'max:255', 'unique:users,email'],
-            'telefone' => ['required', 'string', 'min:10' ,'max:15'],
+            'telefone' => ['required', 'string', 'min:10', 'max:15'],
             'senha' => ['required', 'string', 'min:8', 'max:16', 'confirmed'],
         ];
     }
